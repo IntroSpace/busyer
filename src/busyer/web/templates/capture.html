@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Быстрое сохранение — Busyer{% endblock %}
+{% block content %}
+<div class="page-width editor-page">
+  <section class="page-heading"><div><p class="eyebrow">СОХРАНИТЬ СЕЙЧАС, ВЕРНУТЬСЯ ПОЗЖЕ</p><h1>Хорошая находка<span class="accent">.</span></h1><p class="subtitle">Проверь ссылку и добавь пару слов о том, зачем она нужна.</p></div></section>
+  {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+  <form class="panel project-card" method="post" action="/capture" data-capture-form {% if error %}data-preserve-form{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field"><label for="capture-url">Ссылка</label><input id="capture-url" type="url" name="url" maxlength="2048" value="{{ form.get('url', '') }}" required></div>
+    <div class="field"><label for="capture-title">Название</label><input id="capture-title" name="title" maxlength="300" value="{{ form.get('title', '') }}"><small>Можно оставить пустым: попробуем получить заголовок страницы.</small></div>
+    <div class="field"><label for="capture-note">Выделенный текст и контекст</label><textarea id="capture-note" name="note" rows="5" maxlength="20000">{{ form.get('note', '') }}</textarea></div>
+    <div class="field"><label for="capture-minutes">Время на возвращение, мин</label><input id="capture-minutes" type="number" name="estimated_minutes" min="5" max="480" value="{{ form.get('estimated_minutes', 25) }}" required></div>
+    <button class="button">Сохранить находку</button>
+  </form>
+</div>
+{% endblock %}
+{% block public_content %}
+<div class="panel project-card" data-capture-login>
+  <h1>Сохранить в Busyer</h1><p>Войди, чтобы сохранить находку в своём пространстве. Черновик останется в этой вкладке.</p><a class="button" href="/login?next=/capture">Войти и продолжить</a>
+</div>
+{% endblock %}

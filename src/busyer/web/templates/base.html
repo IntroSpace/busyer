@@ -11,6 +11,7 @@
           href="{{ url_for('static', path='styles.css') }}?v={{ asset_version('styles.css') }}">
     <script src="{{ url_for('static', path='app.js') }}?v={{ asset_version('app.js') }}" defer>
     </script>
+    <script src="{{ url_for('static', path='capture.js') }}?v={{ asset_version('capture.js') }}" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#content">Перейти к содержимому</a>
@@ -28,6 +29,7 @@
                href="/">{{ icon("inbox") }}Моя библиотека</a>
             <a class="nav-link {% if active_page == 'plan' %}active{% endif %}"
                href="/plan">{{ icon("calendar") }}План дня</a>
+            <a class="nav-link {% if active_page == 'capture' %}active{% endif %}" href="/capture/setup">{{ icon('link') }}Сохранить из браузера</a>
             <a class="nav-link {% if active_page == 'revisit' %}active{% endif %}" href="/revisit">{{ icon('spark') }}Вернуться к находкам</a>
             <a class="nav-link {% if active_page == 'projects' %}active{% endif %}" href="/projects">{{ icon('layers') }}Проекты</a>
             {% if enterprise %}

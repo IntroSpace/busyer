@@ -34,7 +34,7 @@
         <div class="error-message" role="alert">{{ error }}</div>
       {% endif %}
       <form action="/login" method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ next|default('/') }}">
         <div class="field">
           <label for="username">Логин</label>
           <input id="username"

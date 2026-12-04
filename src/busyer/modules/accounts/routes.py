@@ -10,6 +10,7 @@ from busyer.modules.accounts.service import (
     token_hash,
     valid_password,
 )
+from busyer.modules.capture.service import login_destination
 from busyer.web.dependencies import AppSettings, CurrentUser, DbSession, FormData
 from busyer.web.views import render, validate_csrf
 
@@ -18,7 +19,12 @@ router = APIRouter()
 
 @router.get("/login", include_in_schema=False)
 def login_page(request: Request):
-    return render(request, "login.html", username="")
+    return render(
+        request,
+        "login.html",
+        username="",
+        next=login_destination(request.query_params.get("next", "")),
+    )
 
 
 @router.post("/login", include_in_schema=False)
@@ -35,6 +41,7 @@ def login(request: Request, session: DbSession, settings: AppSettings, data: For
             request,
             "login.html",
             username=username[:40],
+            next=login_destination(data.get("next", "")),
             error=(
                 "Не удалось войти. Проверь логин и пароль. "
                 "После нескольких попыток подожди 5 минут."
@@ -47,7 +54,7 @@ def login(request: Request, session: DbSession, settings: AppSettings, data: For
             delete(LoginSession).where(LoginSession.token_hash == token_hash(old_token))
         )
     raw_token, login_session = open_session(session, user, settings.session_hours)
-    response = RedirectResponse("/", 303)
+    response = RedirectResponse(login_destination(data.get("next", "")), 303)
     response.set_cookie(
         "busyer_session",
         raw_token,
