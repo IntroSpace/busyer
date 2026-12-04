@@ -144,6 +144,9 @@ def detail(
     request: Request, item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings
 ):
     item = get_item(session, user, item_id, settings.edition == "enterprise")
+    from busyer.modules.revisits.service import mark_opened
+
+    mark_opened(session, user, item)
     author = session.get(User, item.owner_id)
     return render(
         request,

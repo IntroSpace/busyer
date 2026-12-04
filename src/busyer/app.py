@@ -26,6 +26,7 @@ from busyer.modules.administration.routes import router as admin_router
 from busyer.modules.library.routes import router as library_router
 from busyer.modules.planning.routes import router as planning_router
 from busyer.modules.projects.routes import router as projects_router
+from busyer.modules.revisits.routes import router as revisits_router
 from busyer.web.routes import router as system_router
 from busyer.web.views import render, validation_message
 
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(library_router)
     app.include_router(planning_router)
     app.include_router(projects_router)
+    app.include_router(revisits_router)
     if settings.edition == "enterprise":
         app.include_router(accounts_router)
         app.include_router(admin_router)

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Вернуться к сохранённому — Busyer{% endblock %}
+{% block content %}
+<div class="page-width">
+  <section class="page-heading"><div><p class="eyebrow">ВСПОМНИТЬ, ЧТО ЗАЦЕПИЛО</p><h1>Всё ещё интересно<span class="accent">?</span></h1><p class="subtitle">Несколько находок, к которым давно не возвращались. Без обязательств.</p></div></section>
+  {% for item in items %}
+    <article class="panel project-card">
+      <p class="item-meta">{{ kind_labels[item.kind] }} · {{ item.estimated_minutes }} мин · сохранено {{ item.created_at|local_date(timezone) }}</p>
+      <h2><a href="/items/{{ item.id }}">{{ item.title }}</a></h2><p class="muted">{{ item.note|truncate(250) }}</p>
+      <div class="detail-actions">
+        <a class="button" href="/items/{{ item.id }}">Вспомнить контекст</a>
+        <a class="button button-secondary" href="/plan?item={{ item.id }}">Выделить время</a>
+        {% if editable(item) %}<form method="post" action="/items/{{ item.id }}/state"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="state" value="archived"><button class="text-button">Больше не актуально · в архив</button></form>{% endif %}
+      </div>
+      <form class="snooze-form" method="post" action="/revisit/{{ item.id }}/snooze"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="until-{{ item.id }}">Вернуться позже</label><input id="until-{{ item.id }}" name="until" type="date" value="{{ default_day }}" required><button class="button button-secondary">Отложить</button></form>
+    </article>
+  {% else %}
+    <div class="panel project-card"><h2>Пока всё под рукой</h2><p class="muted">Находки появятся здесь через 14 дней после сохранения или просмотра. Запланированные, завершённые и архивные записи сюда не попадают.</p><a class="button button-secondary" href="/">К библиотеке</a></div>
+  {% endfor %}
+  <p class="hint">До трёх записей за раз. Просмотр откладывает следующее напоминание на 14 дней. Часто откладываемые записи показываются ниже.</p>
+</div>
+{% endblock %}

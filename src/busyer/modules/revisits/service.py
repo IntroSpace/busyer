@@ -1,0 +1,84 @@
+"""Старые находки без случайности, повторов каждый день и общего прогресса."""
+
+from datetime import datetime, timedelta
+
+from sqlalchemy import and_, func, or_, select
+
+from busyer.core.errors import DomainError
+from busyer.core.time import as_utc, utc_now
+from busyer.modules.library.models import Item
+from busyer.modules.planning.models import TimeBlock
+from busyer.modules.projects.models import ProjectProgress
+from busyer.modules.revisits.models import ItemAttention
+
+REVIEW_AFTER = timedelta(days=14)
+
+
+def suggestions(session, user, enterprise=False, limit=3):
+    now = utc_now()
+    access = Item.owner_id == user.id
+    if enterprise:
+        access = or_(access, and_(Item.visibility == "shared", ItemAttention.item_id.is_not(None)))
+    booked = select(TimeBlock.item_id).where(
+        TimeBlock.owner_id == user.id, TimeBlock.state == "planned"
+    )
+    completed = select(ProjectProgress.item_id).where(ProjectProgress.user_id == user.id)
+    eligible = or_(
+        and_(ItemAttention.item_id.is_(None), Item.created_at <= now - REVIEW_AFTER),
+        ItemAttention.next_review_at <= now,
+    )
+    return list(
+        session.scalars(
+            select(Item)
+            .outerjoin(
+                ItemAttention,
+                and_(ItemAttention.item_id == Item.id, ItemAttention.user_id == user.id),
+            )
+            .where(
+                access,
+                eligible,
+                Item.state == "inbox",
+                Item.id.not_in(booked),
+                Item.id.not_in(completed),
+            )
+            .order_by(
+                ItemAttention.snooze_count.asc().nulls_first(),
+                func.coalesce(ItemAttention.next_review_at, Item.created_at),
+                Item.id,
+            )
+            .limit(limit)
+        )
+    )
+
+
+def attention(session, user, item):
+    # Нужна сериализация, потому что страницу могут открыть в двух вкладках.
+    from busyer.modules.planning.service import lock_busyer
+
+    lock_busyer(session, user)
+    row = session.get(ItemAttention, (user.id, item.id))
+    if row is None:
+        row = ItemAttention(
+            user_id=user.id,
+            item_id=item.id,
+            snooze_count=0,
+            next_review_at=utc_now() + REVIEW_AFTER,
+        )
+        session.add(row)
+    return row
+
+
+def mark_opened(session, user, item):
+    row = attention(session, user, item)
+    row.last_opened_at = utc_now()
+    row.next_review_at = row.last_opened_at + REVIEW_AFTER
+
+
+def snooze(session, user, item, until: datetime):
+    until = as_utc(until)
+    now = utc_now()
+    if not now < until <= now + timedelta(days=366):
+        raise DomainError("Выбери будущую дату в пределах года.")
+    row = attention(session, user, item)
+    row.next_review_at = until
+    row.snooze_count += 1
