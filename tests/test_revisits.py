@@ -17,6 +17,7 @@ def test_old_findings_are_snoozed_and_opening_resets_review(client, app):
     item = make_item(client, title="Вернуться к asyncio")
     age(app, item)
     assert item["title"] in client.get("/revisit").text
+    assert "data-revisit-suggestions" in client.get("/").text
     until = (datetime.now(UTC) + timedelta(days=7)).date().isoformat()
     response = client.post(
         f"/revisit/{item['id']}/snooze", data={"until": until, "csrf_token": csrf(client)}

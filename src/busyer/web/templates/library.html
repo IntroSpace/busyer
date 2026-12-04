@@ -24,6 +24,12 @@
     {% if scope == "all" %}
       <p class="info-strip">Здесь доступны личные и общие записи сотрудников. Изменения сохраняются в журнале.</p>
     {% endif %}
+    {% if rediscovered %}
+      <aside class="rediscovery-strip" aria-label="Давно сохранённые находки" data-revisit-suggestions>
+        <div><strong>Всё ещё интересно?</strong> <a href="/revisit">Вернуться к находкам →</a></div>
+        <div class="rediscovery-links">{% for finding in rediscovered %}<a href="/items/{{ finding.id }}">{{ finding.title|truncate(45) }}</a>{% endfor %}</div>
+      </aside>
+    {% endif %}
     <div class="library-toolbar">
       <nav class="state-tabs" aria-label="Состояние записей">
         {% for value, label in state_labels.items() %}

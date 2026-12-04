@@ -8,6 +8,7 @@
     <strong>{{ done }} из {{ entries|length }} {{ 'пройдено тобой' if project.visibility == 'shared' else 'завершено' }}</strong>
     <progress class="project-progress" value="{{ done }}" max="{{ entries|length or 1 }}" aria-label="Прогресс проекта"></progress>
     {% if project.visibility == 'shared' %}<p class="hint">Отмечай собственный прогресс. Общие записи и расписание коллег от этого не меняются.</p>{% endif %}
+    {% if next_item and not project.archived %}<p>Следующий шаг: <a class="quiet-link" href="/items/{{ next_item.id }}">{{ next_item.title }}</a> · {{ next_item.estimated_minutes }} мин</p>{% endif %}
     {% if project.archived %}<p class="info-strip">Проект в архиве. Его записи остаются в библиотеке.</p>{% endif %}
   </div>
   <section class="item-list" aria-label="Записи проекта">

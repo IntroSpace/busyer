@@ -23,6 +23,7 @@ from busyer.modules.library.service import (
 from busyer.modules.previews.service import schedule_preview
 from busyer.modules.projects.service import editable as project_editable
 from busyer.modules.projects.service import get_project, list_projects
+from busyer.modules.revisits.service import suggestions
 from busyer.web.dependencies import (
     ApiWriter,
     AppSettings,
@@ -99,6 +100,11 @@ def library(
         request,
         "library.html",
         resources=result,
+        rediscovered=(
+            suggestions(session, user, enterprise)
+            if scope == "mine" and state == "inbox" and kind == "all" and not q
+            else []
+        ),
         scope=scope,
         kind=kind,
         state=state,

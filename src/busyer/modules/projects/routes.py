@@ -94,6 +94,14 @@ def project_page(
         entries=rows,
         completed=completed,
         done=done,
+        next_item=next(
+            (
+                row.item
+                for row in rows
+                if row.item.state == "inbox" and row.item_id not in completed
+            ),
+            None,
+        ),
         editable=editable(user, project, enterprise),
     )
 

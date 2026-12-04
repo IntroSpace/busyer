@@ -29,6 +29,7 @@ def test_personal_project_lifecycle_and_validation(client):
     item = make_item(client, project_id=p["id"])
     assert item["project_id"] == p["id"]
     assert "Моя задача" in client.get(f"/projects/{p['id']}").text
+    assert "Следующий шаг:" in client.get(f"/projects/{p['id']}").text
     assert client.get(f"/items/{item['id']}/edit").status_code == 200
     assert client.get("/projects").status_code == 200
     assert (
