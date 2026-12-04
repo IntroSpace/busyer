@@ -89,6 +89,11 @@ htmlcov/
 /test-results/
 /outputs/
 playwright-report/
+blob-report/
+# Черновые снимки и артефакты браузерных проверок.
+# Готовые изображения в docs/screenshots/ храним в Git: их используют README.
+/screenshots/
+/artifacts/
 docs/_build/
 dist/
 build/

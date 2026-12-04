@@ -2,7 +2,7 @@
 
 [Русский](README.md) · **English**
 
-**2026.0.1 — first public release.**
+**2026.0.1 — first public pre-release.**
 
 A small workspace for links, notes, ideas, and tasks. Save something worth returning
 to, estimate how much time it needs, add an available time window, and decide what
@@ -10,6 +10,34 @@ to work on.
 
 Busyer is a web application. The interface is currently in Russian. It needs no
 separate frontend build or external services.
+
+![Busyer Personal library with saved resources and tasks, search, priorities, and time estimates](docs/screenshots/library.jpg)
+
+**Save → set aside time → come back and act.** Save a Python documentation page
+with a note about why it matters, then schedule 25 minutes for a small experiment.
+
+<details>
+<summary><strong>Day plan: available windows and activities</strong></summary>
+
+An evening window gives you 90 minutes: 25 for reading and 45 for a personal task.
+Fill the remaining time manually or use automatic activity selection.
+
+![Busyer day plan with scheduled activities, remaining time, and automatic selection](docs/screenshots/day-plan.jpg)
+
+</details>
+
+<details>
+<summary><strong>Item details: context and a next step</strong></summary>
+
+Keep the link, the reason to revisit it, and the result you want together.
+Schedule time, edit, complete, or archive the item from the same page.
+
+![Busyer item details with a saved link, context, estimated duration, and actions](docs/screenshots/item-details.jpg)
+
+</details>
+
+*Screenshots show Personal with sample data. Sample tasks describe personal plans,
+not features already implemented in the application. The interface is in Russian.*
 
 ## Features
 
@@ -38,8 +66,8 @@ modified by their author or an administrator. The interface also explains this p
 
 ## Run Personal with Docker
 
-Release images are downloaded from GHCR and target `linux/amd64`. Until the first
-release is published, use the source build described below.
+Release images are downloaded from GHCR and target `linux/amd64`.
+To run your changes, use the source build described below.
 
 From the repository root:
 

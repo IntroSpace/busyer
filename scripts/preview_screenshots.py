@@ -1,0 +1,123 @@
+"""Отдельная Personal-установка с примерами для скриншотов документации."""
+
+import tempfile
+from datetime import UTC, datetime, time, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import uvicorn
+from sqlalchemy.orm import Session
+
+from busyer.app import create_app
+from busyer.core.config import Settings
+from busyer.core.database import create_db_engine
+from busyer.manage import upgrade_database
+from busyer.modules.accounts.models import User
+from busyer.modules.library.schemas import ItemWrite
+from busyer.modules.library.service import change_state, write_item
+from busyer.modules.planning.schemas import WindowCreate
+from busyer.modules.planning.service import add_window, book_item
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main() -> None:
+    # Каждый запуск создаёт новую БД, не читает .env и не использует рабочие данные.
+    previews = ROOT / ".local" / "screenshots"
+    previews.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="preview-", dir=previews))
+    settings = Settings(
+        _env_file=None,
+        edition="personal",
+        database_url=f"sqlite:///{directory / 'busyer.db'}",
+        host="127.0.0.1",
+        port=18070,
+        timezone="Europe/Moscow",
+        allowed_hosts=["localhost", "127.0.0.1"],
+    )
+    upgrade_database(settings)
+    zone = ZoneInfo(settings.timezone)
+    now = datetime.now(zone)
+    day = now.date() + timedelta(days=1)
+    examples = [
+        ItemWrite(
+            kind="resource",
+            title="Как Python видит твой код: знакомство с AST",
+            url="https://docs.python.org/3/library/ast.html",
+            note=(
+                "Хочу построить небольшую карту зависимостей Busyer.\n\n"
+                "За 25 минут: прочитать про ast.parse и ast.walk, "
+                "найти импорты в одном модуле.\n"
+                "Результат: первый скрипт со списком связей между модулями."
+            ),
+            estimated_minutes=25,
+            priority=2,
+        ),
+        ItemWrite(
+            kind="task",
+            title="Добавить быстрый захват идей через CLI",
+            note="Начать с команды busyer add: название, тип записи и пара слов о контексте.",
+            estimated_minutes=45,
+            priority=2,
+            due_date=day + timedelta(days=2),
+        ),
+        ItemWrite(
+            kind="idea",
+            title="Что успеть, если появилось 15 минут?",
+            note="Показывать короткие занятия из библиотеки, которые помещаются в свободное время.",
+            estimated_minutes=15,
+        ),
+        ItemWrite(
+            kind="note",
+            title="Ритуал пятницы: разобрать сохранённое",
+            note=(
+                "Выбрать одну находку на выходные. "
+                "Остальное спокойно оставить на потом или в архиве."
+            ),
+            estimated_minutes=10,
+        ),
+    ]
+    engine = create_db_engine(settings.database_url)
+    try:
+        with Session(engine) as session, session.begin():
+            user = session.get(User, settings.owner_id)
+            items = []
+            for index, data in enumerate(examples):
+                item = write_item(session, user, data).item
+                item.created_at = now.astimezone(UTC) - timedelta(hours=index + 1)
+                items.append(item)
+            for title, state in [
+                ("Запустить Busyer из опубликованного образа", "done"),
+                ("Разобраться с резервной копией SQLite", "done"),
+                ("Сравнить инструменты для заметок", "archived"),
+            ]:
+                item = write_item(session, user, ItemWrite(kind="task", title=title)).item
+                change_state(session, user, item, state)
+            window = add_window(
+                session,
+                user,
+                WindowCreate(
+                    starts_at=datetime.combine(day, time(18), zone),
+                    ends_at=datetime.combine(day, time(19, 30), zone),
+                ),
+            )
+            for item in items[:2]:
+                book_item(session, user, window.id, item.id)
+            add_window(
+                session,
+                user,
+                WindowCreate(
+                    starts_at=datetime.combine(day, time(20, 30), zone),
+                    ends_at=datetime.combine(day, time(21), zone),
+                ),
+            )
+    finally:
+        engine.dispose()
+    print(f"Демонстрационная БД: {directory / 'busyer.db'}", flush=True)
+    print(f"Библиотека: http://127.0.0.1:{settings.port}/", flush=True)
+    print(f"План дня: http://127.0.0.1:{settings.port}/plan?day={day}", flush=True)
+    uvicorn.run(create_app(settings), host=settings.host, port=settings.port)
+
+
+if __name__ == "__main__":
+    main()
