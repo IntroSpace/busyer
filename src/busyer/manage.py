@@ -10,7 +10,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy.orm import Session
 
-from busyer import __version__
+from busyer import __version__, models  # noqa: F401
 from busyer.core.config import Settings
 from busyer.core.database import create_db_engine
 from busyer.modules.accounts.models import User
