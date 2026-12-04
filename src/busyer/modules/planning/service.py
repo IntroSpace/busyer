@@ -14,6 +14,7 @@ from busyer.modules.library.models import Item
 from busyer.modules.library.service import can_read
 from busyer.modules.planning.models import AvailabilityWindow, TimeBlock
 from busyer.modules.planning.schemas import WindowCreate
+from busyer.modules.projects.models import ProjectProgress
 
 
 def lock_busyer(session: Session, user: User) -> None:
@@ -102,6 +103,9 @@ def candidates(
                 visibility,
                 Item.state == "inbox",
                 Item.id.not_in(booked),
+                Item.id.not_in(
+                    select(ProjectProgress.item_id).where(ProjectProgress.user_id == user.id)
+                ),
                 Item.estimated_minutes <= max_minutes,
             )
             .order_by(Item.priority.desc(), Item.due_date.asc().nulls_last(), Item.created_at)
@@ -123,6 +127,12 @@ def book_item(
     )
     if item is None or not can_read(user, item, enterprise):
         raise DomainError("Запись не найдена.", 404)
+    if session.scalar(
+        select(ProjectProgress.item_id).where(
+            ProjectProgress.user_id == user.id, ProjectProgress.item_id == item.id
+        )
+    ):
+        raise DomainError("Материал уже пройден. Сначала верни его в работу в подборке.")
     if item.state != "inbox":
         raise DomainError("Верни запись во входящие перед планированием.")
     if session.scalar(

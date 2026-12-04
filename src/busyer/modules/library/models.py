@@ -56,6 +56,10 @@ class Item(Base):
         back_populates="item", cascade="all, delete-orphan", uselist=False
     )
 
+    project_entry: Mapped["ProjectEntry | None"] = relationship(  # noqa: F821
+        back_populates="item", uselist=False, cascade="all, delete-orphan"
+    )
+
 
 class Resource(Base):
     __tablename__ = "resource_details"

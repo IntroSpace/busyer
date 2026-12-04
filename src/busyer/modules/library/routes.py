@@ -20,6 +20,8 @@ from busyer.modules.library.service import (
     visible_query,
     write_item,
 )
+from busyer.modules.projects.service import editable as project_editable
+from busyer.modules.projects.service import get_project, list_projects
 from busyer.web.dependencies import (
     ApiWriter,
     AppSettings,
@@ -37,6 +39,7 @@ StateFilter = Literal["inbox", "done", "archived"]
 
 def item_values(item: Item) -> dict:
     return {
+        "project_id": str(item.project_entry.project_id) if item.project_entry else "",
         "kind": item.kind,
         "title": item.title,
         "note": item.note,
@@ -46,6 +49,18 @@ def item_values(item: Item) -> dict:
         "due_date": item.due_date.isoformat() if item.due_date else "",
         "visibility": item.visibility,
     }
+
+
+def project_choices(session, user, settings, owner_id=None):
+    enterprise = settings.edition == "enterprise"
+    return [
+        p
+        for p in (
+            list_projects(session, user, enterprise)
+            + list_projects(session, user, enterprise, archived=True)
+        )
+        if p.owner_id == (owner_id or user.id) and project_editable(user, p, enterprise)
+    ]
 
 
 @router.get("/", include_in_schema=False)
@@ -96,12 +111,30 @@ def library(
 
 @router.get("/items/new", include_in_schema=False)
 def new_item(
-    request: Request, user: CurrentUser, kind: Literal["resource", "note", "idea", "task"] = "task"
+    request: Request,
+    user: CurrentUser,
+    session: DbSession,
+    settings: AppSettings,
+    kind: Literal["resource", "note", "idea", "task"] = "task",
+    project_id: UUID | None = None,
 ):
+    visibility = "private"
+    if project_id:
+        project = get_project(
+            session, user, project_id, settings.edition == "enterprise", edit=True
+        )
+        visibility = project.visibility
     return render(
         request,
         "item_form.html",
-        form={"kind": kind, "estimated_minutes": 25, "priority": 1},
+        projects=project_choices(session, user, settings),
+        form={
+            "kind": kind,
+            "estimated_minutes": 25,
+            "priority": 1,
+            "project_id": str(project_id) if project_id else "",
+            "visibility": visibility,
+        },
         item=None,
     )
 
@@ -126,12 +159,18 @@ def edit_item(
     request: Request, item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings
 ):
     item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
-    return render(request, "item_form.html", form=item_values(item), item=item)
+    return render(
+        request,
+        "item_form.html",
+        form=item_values(item),
+        item=item,
+        projects=project_choices(session, user, settings, item.owner_id),
+    )
 
 
 def parse_item_form(data: dict) -> ItemWrite:
     values = {key: value for key, value in data.items() if key != "csrf_token"}
-    for key in ("url", "due_date"):
+    for key in ("url", "due_date", "project_id"):
         if not values.get(key):
             values[key] = None
     return ItemWrite(**values)
@@ -140,13 +179,20 @@ def parse_item_form(data: dict) -> ItemWrite:
 def save_form(request, session, user, settings, data, item=None):
     validate_csrf(request, data.get("csrf_token", ""))
     try:
-        result = write_item(
-            session, user, parse_item_form(data), settings.edition == "enterprise", item
-        )
+        with session.begin_nested():
+            result = write_item(
+                session, user, parse_item_form(data), settings.edition == "enterprise", item
+            )
     except (ValidationError, DomainError) as error:
         message = validation_message(error) if isinstance(error, ValidationError) else error.message
         return render(
-            request, "item_form.html", form=data, item=item, error=message, status_code=422
+            request,
+            "item_form.html",
+            form=data,
+            item=item,
+            error=message,
+            status_code=422,
+            projects=project_choices(session, user, settings, item.owner_id if item else None),
         )
     except SQLAlchemyError:
         session.rollback()
@@ -155,6 +201,7 @@ def save_form(request, session, user, settings, data, item=None):
             "item_form.html",
             form=data,
             item=item,
+            projects=[],
             error="База недоступна. Введённый текст остался в форме.",
             status_code=503,
         )

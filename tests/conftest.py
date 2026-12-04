@@ -9,6 +9,8 @@ from sqlalchemy.engine import make_url
 from busyer.app import create_app
 from busyer.core.config import Settings
 from busyer.manage import upgrade_database
+from busyer.modules.accounts.schemas import UserCreate
+from busyer.modules.accounts.service import create_user
 
 
 @pytest.fixture
@@ -52,3 +54,25 @@ def app(settings):
 def client(app):
     with TestClient(app) as client:
         yield client
+
+
+@pytest.fixture
+def enterprise_app(settings):
+    if not settings.database_url.startswith("postgresql"):
+        pytest.skip("Корпоративные сценарии выполняются с BUSYER_TEST_DATABASE_URL (PostgreSQL)")
+    config = settings.model_copy(update={"edition": "enterprise", "secure_cookies": False})
+    upgrade_database(config)
+    app = create_app(config)
+    with app.state.session_factory() as session, session.begin():
+        for username, role in [("admin", "admin"), ("alice", "member"), ("bob", "member")]:
+            create_user(
+                session,
+                UserCreate(
+                    username=username,
+                    name=username.title(),
+                    role=role,
+                    password="test-password-long",
+                ),
+            )
+    yield app
+    app.state.engine.dispose()

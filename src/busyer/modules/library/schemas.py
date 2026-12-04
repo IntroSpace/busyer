@@ -62,6 +62,7 @@ class ItemWrite(BaseModel):
     url: AnyHttpUrl | None = Field(default=None, max_length=2048)
     estimated_minutes: int = Field(default=25, ge=5, le=480)
     priority: int = Field(default=1, ge=0, le=2)
+    project_id: UUID | None = None
     due_date: date | None = None
     visibility: Visibility = "private"
 
@@ -81,6 +82,7 @@ class ItemWrite(BaseModel):
 class ItemRead(BaseModel):
     id: UUID
     owner_id: UUID
+    project_id: UUID | None
     kind: Kind
     title: str
     note: str

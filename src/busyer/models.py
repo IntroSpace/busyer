@@ -4,6 +4,7 @@ from busyer.core.audit import AuditEvent
 from busyer.modules.accounts.models import LoginSession, User
 from busyer.modules.library.models import Item, Resource
 from busyer.modules.planning.models import AvailabilityWindow, TimeBlock
+from busyer.modules.projects.models import Project, ProjectEntry, ProjectProgress
 
 __all__ = [
     "AuditEvent",
@@ -13,4 +14,7 @@ __all__ = [
     "Resource",
     "AvailabilityWindow",
     "TimeBlock",
+    "Project",
+    "ProjectEntry",
+    "ProjectProgress",
 ]

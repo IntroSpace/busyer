@@ -5,6 +5,7 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect
 
 import busyer
@@ -31,7 +32,14 @@ def test_initial_schema_matches_models(settings):
     try:
         with engine.connect() as connection:
             context = MigrationContext.configure(connection)
-            assert context.get_current_revision() == "2026_0_1"
+            config = Config()
+            config.set_main_option(
+                "script_location", str(Path(busyer.__file__).parent / "migrations")
+            )
+            assert (
+                context.get_current_revision()
+                == ScriptDirectory.from_config(config).get_current_head()
+            )
             assert compare_metadata(context, Base.metadata) == []
     finally:
         engine.dispose()

@@ -66,6 +66,12 @@
                   placeholder="Почему это важно? С чего начать?">{{ form.get('note', '') }}</textarea>
         <small>Пиши обычным текстом. Абзацы и переносы строк сохранятся.</small>
       </div>
+      <div class="field">
+        <label for="item-project">Проект</label>
+        <select id="item-project" name="project_id"><option value="">Без проекта</option>
+          {% for project in projects %}<option value="{{ project.id }}" {% if form.get('project_id', '')|string == project.id|string %}selected{% endif %}>{{ project.title }}{{ ' · общая подборка' if project.visibility == 'shared' else '' }}</option>{% endfor %}
+        </select><small>Проект объединяет записи одного автора. Для общей подборки выбери общий доступ.</small>
+      </div>
       <div class="form-row">
         <div class="field">
           <label for="item-minutes">Сколько времени нужно, мин</label>

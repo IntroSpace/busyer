@@ -5,16 +5,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from busyer.app import create_app
 from busyer.core.errors import DomainError
-from busyer.manage import upgrade_database
 from busyer.models import LoginSession, TimeBlock, User
-from busyer.modules.accounts.schemas import UserCreate
-from busyer.modules.accounts.service import create_user
 from busyer.modules.planning.service import book_item, fill_window
 
 
@@ -222,26 +217,6 @@ def test_duplicate_link_keeps_context_after_universal_capture(client):
     assert response.json()["item"]["title"] == "Первое название"
 
 
-@pytest.fixture
-def enterprise_app(settings):
-    if not settings.database_url.startswith("postgresql"):
-        pytest.skip("Корпоративные сценарии выполняются с BUSYER_TEST_DATABASE_URL (PostgreSQL)")
-    config = settings.model_copy(update={"edition": "enterprise", "secure_cookies": False})
-    upgrade_database(config)
-    app = create_app(config)
-    with app.state.session_factory() as session, session.begin():
-        for username, role in [("admin", "admin"), ("alice", "member"), ("bob", "member")]:
-            create_user(
-                session,
-                UserCreate(
-                    username=username,
-                    name=username.title(),
-                    role=role,
-                    password="test-password-long",
-                ),
-            )
-    yield app
-    app.state.engine.dispose()
 
 
 def sign_in(app, username):

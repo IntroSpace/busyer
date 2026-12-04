@@ -205,6 +205,9 @@ def write_item(
             if existing:
                 return SaveResult(existing, False)
         raise DomainError("Запись изменилась в другом запросе. Обнови страницу.", 409) from None
+    from busyer.modules.projects.service import assign_project
+
+    assign_project(session, user, item, data.project_id, enterprise)
     record_event(session, user.id, "item.created" if created else "item.updated", item.id)
     return SaveResult(item, created)
 
@@ -277,6 +280,7 @@ def item_to_schema(item: Item) -> ItemRead:
     return ItemRead(
         id=item.id,
         owner_id=item.owner_id,
+        project_id=item.project_entry.project_id if item.project_entry else None,
         kind=item.kind,
         title=item.title,
         note=item.note,
