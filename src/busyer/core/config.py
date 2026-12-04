@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     # Технический владелец личной сборки. Его нет в пользовательском интерфейсе.
     owner_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
     page_size: int = 12
+    fetch_metadata: bool = True
 
     @model_validator(mode="after")
     def validate_edition(self):

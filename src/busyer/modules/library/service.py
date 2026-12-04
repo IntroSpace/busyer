@@ -192,6 +192,13 @@ def write_item(
     if data.kind == "resource":
         if item.resource is None:
             item.resource = Resource(owner_id=owner_id)
+        if item.resource.url != url:
+            item.resource.page_title = None
+            item.resource.description = ""
+            item.resource.preview_image = None
+            item.resource.preview_content_type = None
+            item.resource.metadata_checked_at = None
+            item.resource.metadata_error = None
         item.resource.url = url
         item.resource.normalized_url = normalized
         item.resource.domain = parts.hostname or ""
@@ -290,5 +297,9 @@ def item_to_schema(item: Item) -> ItemRead:
         priority=item.priority,
         due_date=item.due_date,
         url=item.resource.url if item.resource else None,
+        preview_description=item.resource.description if item.resource else None,
+        cover_url=f"/items/{item.id}/cover"
+        if item.resource and item.resource.preview_content_type
+        else None,
         created_at=item.created_at,
     )

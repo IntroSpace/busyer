@@ -45,6 +45,12 @@
           </button>
         </div>
       {% endif %}
+      {% if item.resource %}
+        {% if item.resource.preview_content_type %}<img class="resource-cover" src="/items/{{ item.id }}/cover" alt="Обложка материала" loading="lazy">{% endif %}
+        {% if item.resource.description %}<p class="preview-description">{{ item.resource.description }}</p>{% endif %}
+        {% if item.resource.metadata_error %}<p class="hint">{{ item.resource.metadata_error }}</p>{% endif %}
+        {% if editable and settings.fetch_metadata %}<form method="post" action="/items/{{ item.id }}/preview"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button">Обновить превью</button></form>{% endif %}
+      {% endif %}
       {% if item.note %}
         <div class="note-content">{{ item.note }}</div>
       {% else %}

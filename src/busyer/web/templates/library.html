@@ -81,6 +81,8 @@
                 <h2>
                   <a href="/items/{{ item.id }}">{{ item.title }}</a>
                 </h2>
+                {% if item.resource and item.resource.preview_content_type %}<img class="list-cover" src="/items/{{ item.id }}/cover" alt="" loading="lazy">{% endif %}
+                {% if item.resource and item.resource.description and not item.note %}<p class="item-preview">{{ item.resource.description }}</p>{% endif %}
                 {% if item.note %}
                   <p class="item-preview">{{ item.note }}</p>
                 {% endif %}

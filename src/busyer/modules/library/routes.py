@@ -1,7 +1,7 @@
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import ValidationError
 from sqlalchemy import func, select
@@ -20,6 +20,7 @@ from busyer.modules.library.service import (
     visible_query,
     write_item,
 )
+from busyer.modules.previews.service import schedule_preview
 from busyer.modules.projects.service import editable as project_editable
 from busyer.modules.projects.service import get_project, list_projects
 from busyer.web.dependencies import (
@@ -179,7 +180,7 @@ def parse_item_form(data: dict) -> ItemWrite:
     return ItemWrite(**values)
 
 
-def save_form(request, session, user, settings, data, item=None):
+def save_form(request, session, user, settings, data, tasks, item=None):
     validate_csrf(request, data.get("csrf_token", ""))
     try:
         with session.begin_nested():
@@ -208,6 +209,7 @@ def save_form(request, session, user, settings, data, item=None):
             error="База недоступна. Введённый текст остался в форме.",
             status_code=503,
         )
+    schedule_preview(tasks, settings, result)
     return RedirectResponse(
         f"/items/{result.item.id}?notice={'saved' if result.created else 'exists'}", 303
     )
@@ -215,9 +217,14 @@ def save_form(request, session, user, settings, data, item=None):
 
 @router.post("/items", include_in_schema=False)
 def create_item_form(
-    request: Request, session: DbSession, user: CurrentUser, settings: AppSettings, data: FormData
+    request: Request,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    data: FormData,
+    tasks: BackgroundTasks,
 ):
-    return save_form(request, session, user, settings, data)
+    return save_form(request, session, user, settings, data, tasks)
 
 
 @router.post("/items/{item_id}", include_in_schema=False)
@@ -228,9 +235,10 @@ def update_item_form(
     user: CurrentUser,
     settings: AppSettings,
     data: FormData,
+    tasks: BackgroundTasks,
 ):
     item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
-    return save_form(request, session, user, settings, data, item)
+    return save_form(request, session, user, settings, data, tasks, item)
 
 
 @router.post("/items/{item_id}/state", include_in_schema=False)
@@ -286,8 +294,15 @@ def items_api(
     status_code=201,
     responses={200: {"model": ItemSaved}},
 )
-def create_item_api(data: ItemWrite, session: DbSession, user: ApiWriter, settings: AppSettings):
+def create_item_api(
+    data: ItemWrite,
+    session: DbSession,
+    user: ApiWriter,
+    settings: AppSettings,
+    tasks: BackgroundTasks,
+):
     result = write_item(session, user, data, settings.edition == "enterprise")
+    schedule_preview(tasks, settings, result)
     return JSONResponse(
         {"item": item_to_schema(result.item).model_dump(mode="json"), "created": result.created},
         status_code=201 if result.created else 200,
@@ -296,12 +311,17 @@ def create_item_api(data: ItemWrite, session: DbSession, user: ApiWriter, settin
 
 @router.put("/api/v1/items/{item_id}", tags=["items"], response_model=ItemRead)
 def update_item_api(
-    item_id: UUID, data: ItemWrite, session: DbSession, user: ApiWriter, settings: AppSettings
+    item_id: UUID,
+    data: ItemWrite,
+    session: DbSession,
+    user: ApiWriter,
+    settings: AppSettings,
+    tasks: BackgroundTasks,
 ):
     item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
-    return item_to_schema(
-        write_item(session, user, data, settings.edition == "enterprise", item).item
-    )
+    result = write_item(session, user, data, settings.edition == "enterprise", item)
+    schedule_preview(tasks, settings, result)
+    return item_to_schema(result.item)
 
 
 @router.post("/api/v1/items/{item_id}/state", tags=["items"])

@@ -46,7 +46,7 @@
                value="{{ form.get('url', '') or '' }}"
                maxlength="2048"
                placeholder="https://…">
-        <small>Только для ссылки. Содержимое сайтов не скачивается автоматически.</small>
+        <small>Только для ссылки. Превью публичной страницы загрузится после сохранения, если это разрешено в настройках.</small>
       </div>
       <div class="field">
         <label for="item-title">Название</label>
@@ -55,7 +55,7 @@
                value="{{ form.get('title', '') }}"
                maxlength="300"
                placeholder="К чему хочется вернуться?">
-        <small data-url-hint>Для ссылки можно оставить пустым — возьмём название из адреса.</small>
+        <small data-url-hint>Для ссылки можно оставить пустым — попробуем получить заголовок страницы.</small>
       </div>
       <div class="field">
         <label for="item-note">Текст и контекст</label>

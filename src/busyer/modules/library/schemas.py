@@ -92,6 +92,8 @@ class ItemRead(BaseModel):
     priority: int
     due_date: date | None
     url: str | None
+    preview_description: str | None = None
+    cover_url: str | None = None
     created_at: datetime
 
 

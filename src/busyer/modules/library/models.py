@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -75,4 +76,10 @@ class Resource(Base):
     url: Mapped[str] = mapped_column(String(2048))
     normalized_url: Mapped[str] = mapped_column(String(2048))
     domain: Mapped[str] = mapped_column(String(255))
+    page_title: Mapped[str | None] = mapped_column(String(300))
+    description: Mapped[str] = mapped_column(Text, default="", server_default="")
+    preview_image: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    preview_content_type: Mapped[str | None] = mapped_column(String(30))
+    metadata_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    metadata_error: Mapped[str | None] = mapped_column(String(200))
     item: Mapped[Item] = relationship(back_populates="resource")
