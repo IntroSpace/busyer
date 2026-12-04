@@ -1,0 +1,25 @@
+name: busyer-personal
+services:
+  app:
+    image: busyer:2026.0.1-personal
+    build:
+      context: ../..
+      dockerfile: deployment/Dockerfile
+      target: personal
+    command: ["sh", "-c", "busyer init-db && exec busyer run"]
+    environment:
+      BUSYER_EDITION: personal
+      BUSYER_DATABASE_URL: sqlite:////data/busyer.db
+      BUSYER_ALLOWED_HOSTS: '["localhost", "127.0.0.1", "[::1]"]'
+      BUSYER_TIMEZONE: ${BUSYER_TIMEZONE:-Europe/Moscow}
+    ports:
+      - "127.0.0.1:${BUSYER_PUBLIC_PORT:-8040}:8040"
+    volumes:
+      - busyer_data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  busyer_data:

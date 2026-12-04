@@ -1,0 +1,80 @@
+# Развёртывание и данные
+
+## Образы
+
+В `deployment/Dockerfile` используется [multi-stage сборка Docker](https://docs.docker.com/build/building/multi-stage/): одна стадия установки зависимостей по `uv.lock`, общий runtime и две финальные цели: `personal` и `enterprise`.
+
+```bash
+docker build -f deployment/Dockerfile --target personal -t busyer:2026.0.1-personal .
+docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.0.1-enterprise .
+```
+
+Каталоги редакций содержат Compose и настройки установки. Исполняемый код в образах одинаковый. Контейнер запускается от непривилегированного пользователя, с корневой файловой системой только для чтения; запись доступна в том данных Personal и временном `/tmp`.
+
+## Настройки
+
+| Переменная | Назначение |
+|---|---|
+| `BUSYER_EDITION` | `personal` или `enterprise` |
+| `BUSYER_DATABASE_URL` | SQLAlchemy DSN; Enterprise требует PostgreSQL |
+| `BUSYER_ALLOWED_HOSTS` | JSON-массив явных доменов; `*` запрещён |
+| `BUSYER_TIMEZONE` | Зона личного пространства / начальная зона новых аккаунтов |
+| `BUSYER_HOST`, `BUSYER_PORT` | Адрес и порт процесса; в контейнере `0.0.0.0:8040` |
+| `BUSYER_SECURE_COOKIES` | `true` при доступе через HTTPS |
+| `BUSYER_SESSION_HOURS` | Срок корпоративной сессии; по умолчанию 72 часа |
+
+`.env` — локальные настройки, не часть образа. Настоящие пароли не должны попадать в Git. В Enterprise DSN собирается Compose из PostgreSQL-пароля; используй hex-пароль без специальных символов URL.
+
+`/health` проверяет доступность БД и схему. Для Personal также требуется подготовленный технический владелец. Миграции не запускаются из ASGI-приложения: в разработке используй `init-db`, в Enterprise это отдельный сервис `migrate`.
+
+## Обновление
+
+Сначала сделай резервную копию. Затем получи новый код, собери образы и перезапусти установку. Для Enterprise явно выполни миграции перед новым приложением, не совмещая старую версию приложения с изменяемой схемой:
+
+```bash
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml stop app
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml build
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml run --rm migrate
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d
+```
+
+Для Personal останови контейнер, сделай копию SQLite и выполни `up -d --build`. Стартовая команда применит миграции.
+
+## Резервная копия Personal
+
+Останови приложение, чтобы копия SQLite была согласованной. Команды приведены для стандартного имени Compose-проекта:
+
+```bash
+docker compose -f deployment/personal/compose.yaml stop app
+docker cp busyer-personal-app-1:/data/busyer.db ./busyer-backup.db
+docker compose -f deployment/personal/compose.yaml start app
+```
+
+Для восстановления останови приложение, скопируй сохранённую БД в `/data/busyer.db`, сохрани владельца файла UID 10001 и запусти приложение. Проверь восстановление на отдельной установке до использования этой процедуры в работе.
+
+## Резервная копия Enterprise
+
+```bash
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml exec -T db pg_dump -U busyer -d busyer -Fc > busyer-backup.dump
+```
+
+Храни копию отдельно от хоста и проверь восстановление через `pg_restore` в отдельную пустую базу. Дамп содержит пользовательские записи и хеши паролей, поэтому доступ к нему должен быть ограничен.
+
+Первый выпуск содержит одну начальную миграцию `2026_0_1`, которая создаёт всю схему.
+Она рассчитана на пустую базу. Её откат до `base` удаляет таблицы, поэтому для возврата
+рабочей установки используй согласованную резервную копию и соответствующую версию кода.
+
+## HTTPS-прокси
+
+Внешний прокси должен передавать исходный `Host` и корректный `X-Forwarded-Proto`. Настрой доверенные прокси Uvicorn через `FORWARDED_ALLOW_IPS`, ограничив их адресами своего прокси. Добавь домен в `BUSYER_ALLOWED_HOSTS` и включи Secure cookies. Иначе проверка Origin или отправка сессионной cookie будет работать неправильно.
+
+Внутри компании также нужны регулярные копии, ограничение частоты входа, мониторинг `/health` и обслуживание PostgreSQL. SSO, MFA, LDAP и сложные политики хранения данных не входят в этот MVP.
+
+## Где какие данные
+
+- Корневой `compose.yaml`: БД разработки, Compose-проект `busyer-dev`, том `busyer-dev_busyer_db`.
+- Personal Compose: собственный том `busyer-personal_busyer_data`.
+- Enterprise Compose: собственный том `busyer-enterprise_busyer_db`.
+- Тесты PostgreSQL: временные схемы `test_<uuid>` в указанной тестовой БД.
+
+Не используй `down -v` для рабочей установки, если хочешь сохранить данные. Разные редакции должны иметь разные тома и разные Compose-проекты.

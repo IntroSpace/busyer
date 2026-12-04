@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% from 'icons.html' import icon %}
+{% block title %}План дня — Busyer{% endblock %}
+{% block content %}
+  <div class="page-width">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">ВРЕМЯ ДЛЯ ТОГО, ЧТО ИНТЕРЕСНО</p>
+        <h1>
+          План дня<span class="accent">.</span>
+        </h1>
+        <p class="subtitle">Добавь свободное окно. Выбери, чему его посвятить.</p>
+      </div>
+      <span class="timezone-label">{{ timezone }}</span>
+    </section>
+    <div class="plan-toolbar">
+      <div class="day-navigation">
+        <a class="button button-secondary" href="/plan?day={{ previous_day }}">Предыдущий день</a>
+        <a class="quiet-link" href="/plan">Сегодня</a>
+        <a class="button button-secondary" href="/plan?day={{ next_day }}">Следующий день</a>
+      </div>
+      <form class="date-form" method="get" action="/plan">
+        <label class="sr-only" for="plan-date">День планирования</label>
+        <input id="plan-date" type="date" name="day" value="{{ day }}" required>
+        <button class="button button-secondary">Открыть</button>
+      </form>
+    </div>
+    <div class="plan-stats">
+      <span>
+        <strong>{{ free_minutes }}</strong> мин свободно</span>
+      <span>
+        <strong>{{ planned_minutes }}</strong> мин выделено</span>
+      <span>
+        <strong>{{ done_count }}</strong> {{ done_count|plural_ru("занятие", "занятия", "занятий") }} завершено</span>
+    </div>
+    {% if selected_item %}
+      <div class="info-strip">Выбрано: <strong>{{ selected_item.title }}</strong> · {{ selected_item.estimated_minutes }} мин. Ниже выбери окно, в которое поместится запись.</div>
+    {% endif %}
+    <div class="plan-layout">
+      <section class="windows-list" aria-label="Свободные окна и занятия">
+        {% for entry in entries %}
+          {% set window = entry.window %}
+          <article class="panel window-card">
+            <div class="window-heading">
+              <div>
+                <span class="eyebrow">СВОБОДНОЕ ОКНО</span>
+                <h2>{{ window.starts_at|local_time(timezone) }} – {{ window.ends_at|local_time(timezone) }}</h2>
+                <span class="muted">{{ entry.free_minutes }} мин ещё можно занять</span>
+              </div>
+              {% if not entry.blocks %}
+                <form action="/plan/windows/{{ window.id }}/remove" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="day" value="{{ day }}">
+                  <button class="icon-button"
+                          title="Убрать окно"
+                          aria-label="Убрать окно {{ window.starts_at|local_time(timezone) }}">
+                    {{ icon('close', 18) }}
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+            {% if entry.blocks %}
+              <div class="timeline">
+                {% for block in entry.blocks %}
+                  <div class="time-block {% if block.state == 'done' %}block-done{% endif %}">
+                    <div class="block-time">
+                      {{ block.starts_at|local_time(timezone) }}<small>{{ block.ends_at|local_time(timezone) }}</small>
+                    </div>
+                    <div class="block-description">
+                      {% if readable(block.item) %}
+                        <a href="/items/{{ block.item_id }}">{{ block.item.title }}</a>
+                        <small>{{ kind_labels[block.item.kind] }} · {% if block.state == "done" %}Занятие завершено{% else %}Запланировано{% endif %}
+                        </small>
+                      {% else %}
+                        <span>Доступ к записи закрыт</span>
+                        <small>Автор изменил доступность записи</small>
+                      {% endif %}
+                    </div>
+                    <div class="block-actions">
+                      {% if block.state != "done" %}
+                        <form action="/plan/blocks/{{ block.id }}/complete" method="post">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <input type="hidden" name="day" value="{{ day }}">
+                          <button class="icon-button"
+                                  title="Завершить занятие"
+                                  aria-label="Завершить занятие {{ block.starts_at|local_time(timezone) }}">
+                            {{ icon('check', 18) }}
+                          </button>
+                        </form>
+                        <form action="/plan/blocks/{{ block.id }}/cancel" method="post">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <input type="hidden" name="day" value="{{ day }}">
+                          <button class="icon-button"
+                                  title="Убрать занятие"
+                                  aria-label="Убрать занятие {{ block.starts_at|local_time(timezone) }}">
+                            {{ icon('close', 18) }}
+                          </button>
+                        </form>
+                {% else %}{{ icon('check', 18) }}{% endif %}
+                  </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="window-empty">Это время пока свободно. Оставить его таким — тоже хороший план.</p>
+            {% endif %}
+            {% if entry.suggestions %}
+              <form class="booking-form" action="/plan/book" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="window_id" value="{{ window.id }}">
+                <input type="hidden" name="day" value="{{ day }}">
+                <label class="sr-only"
+                       for="candidate-{{ window.id }}">Запись для окна {{ window.starts_at|local_time(timezone) }}</label>
+                <select id="candidate-{{ window.id }}" name="item_id" required>
+                  <option value="">Выбрать занятие…</option>
+                  {% for candidate in entry.suggestions %}
+                    <option value="{{ candidate.id }}"
+                            {% if selected_item and selected_item.id == candidate.id %}selected{% endif %}>{{ candidate.title }} · {{ candidate.estimated_minutes }} мин</option>
+                  {% endfor %}
+                </select>
+                <button class="button button-secondary">Запланировать</button>
+              </form>
+              <form class="autofill-form" action="/plan/windows/{{ window.id }}/fill" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="day" value="{{ day }}">
+                <button class="text-button">{{ icon('spark', 16) }}Подобрать занятия</button>
+                <small>По приоритету, сроку и длительности</small>
+              </form>
+            {% elif entry.free_minutes >= 5 %}
+              <p class="hint">Подходящих записей пока нет: добавь новую или уменьши оценку времени у существующей.</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+        {% if not entries %}
+          <div class="panel empty-state plan-empty">
+            <span class="empty-icon">{{ icon('calendar', 34) }}</span>
+            <h2>Оставим место для важного</h2>
+            <p>
+              Пока на этот день нет свободных окон.
+              <br>
+              Добавь хотя бы 25 минут — для статьи, идеи или своей задачи.
+            </p>
+          </div>
+        {% endif %}
+      </section>
+      <aside class="plan-aside">
+        <form class="panel window-form" method="post" action="/plan/windows">
+          <h2>Когда есть время?</h2>
+          <p class="muted">Укажи свободный промежуток. Занятия займут только его часть.</p>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="day" value="{{ day }}">
+            {% if selected_item %}<input type="hidden" name="selected_item" value="{{ selected_item.id }}">{% endif %}
+          <div class="field">
+            <label for="window-start">Начало</label>
+            <input id="window-start"
+                   name="starts_at"
+                   type="datetime-local"
+                   value="{{ default_start }}"
+                   required>
+          </div>
+          <div class="field">
+            <label for="window-end">Конец</label>
+            <input id="window-end"
+                   name="ends_at"
+                   type="datetime-local"
+                   value="{{ default_end }}"
+                   required>
+          </div>
+          <button class="button full-width">{{ icon('plus', 18) }}Добавить окно</button>
+          <p class="hint">Время в зоне {{ timezone }}. Окна не пересекаются; длительность — от 10 минут до 12 часов.</p>
+        </form>
+        <p class="aside-note">План — это место для твоих интересов, а не ещё один список требований к себе.</p>
+      </aside>
+    </div>
+  </div>
+{% endblock %}

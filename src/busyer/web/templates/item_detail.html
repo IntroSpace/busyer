@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from 'icons.html' import icon %}
+{% block title %}{{ item.title }} — Busyer{% endblock %}
+{% block content %}
+  <div class="page-width detail-page">
+    <a class="back-link" href="/">К библиотеке</a>
+    {% if request.query_params.get("notice") == "exists" %}
+      <div class="notice"
+           role="status">Эта ссылка уже у тебя. Первая запись сохранена без изменений.</div>
+    {% elif request.query_params.get("notice") == "saved" %}
+      <div class="notice" role="status">Запись сохранена. Можно спокойно вернуться позже.</div>
+    {% endif %}
+    <article class="panel detail-card">
+      <div class="detail-heading">
+        <span class="kind-icon kind-{{ item.kind }}">{{ icon(item.kind if item.kind != 'resource' else 'link', 26) }}</span>
+        <div class="item-meta">
+          {{ kind_labels[item.kind] }}<span class="badge">{{ state_labels[item.state] }}</span>
+          {% if item.visibility == "shared" %}
+            <span class="shared-label">Общая запись</span>
+          {% endif %}
+        </div>
+      </div>
+      <h1>{{ item.title }}</h1>
+      <div class="detail-meta">
+        <span>{{ icon('clock', 16) }}{{ item.estimated_minutes }} мин</span>
+        <span>Приоритет: {{ ['невысокий', 'обычный', 'высокий'][item.priority] }}</span>
+        {% if item.due_date %}
+          <span>До {{ item.due_date.strftime("%d.%m.%Y") }}</span>
+        {% endif %}
+        {% if enterprise %}
+          <span>Автор: {{ author.name }}</span>
+        {% endif %}
+        <time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at|local_date(timezone) }}</time>
+      </div>
+      {% if item.resource %}
+        <div class="resource-address">
+          <a href="{{ item.resource.url }}"
+             target="_blank"
+             rel="noopener noreferrer">{{ item.resource.url }}</a>
+          <button class="icon-button"
+                  type="button"
+                  data-copy="{{ item.resource.url }}"
+                  aria-label="Скопировать ссылку">
+            {{ icon('copy', 18) }}
+          </button>
+        </div>
+      {% endif %}
+      {% if item.note %}
+        <div class="note-content">{{ item.note }}</div>
+      {% else %}
+        <p class="muted">Контекст пока не добавлен.{% if editable %} Его можно дописать при редактировании.{% endif %}
+        </p>
+      {% endif %}
+      <div class="detail-actions">
+        {% if item.state == "inbox" %}
+          <a class="button"
+             href="/plan?item={{ item.id }}">{{ icon('calendar', 18) }}Выделить время</a>
+        {% endif %}
+        {% if editable %}
+          <a class="button button-secondary"
+             href="/items/{{ item.id }}/edit">{{ icon('edit', 18) }}Редактировать</a>
+          <form method="post" action="/items/{{ item.id }}/state">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden"
+                   name="state"
+                   value="{% if item.state == 'inbox' %}done{% else %}inbox{% endif %}">
+            <button class="button button-secondary">
+              {% if item.state == "inbox" %}{{ icon('check', 18) }}Завершить запись{% else %}Вернуть в работу{% endif %}
+            </button>
+          </form>
+          {% if item.state != "archived" %}
+            <form method="post" action="/items/{{ item.id }}/state">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="state" value="archived">
+              <button class="button button-quiet">В архив</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% if item.state == "inbox" and editable %}
+        <p class="hint">Завершение или архивирование записи освободит её запланированное время. Завершённые занятия останутся в истории.</p>
+      {% endif %}
+    </article>
+  </div>
+{% endblock %}

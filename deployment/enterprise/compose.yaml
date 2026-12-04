@@ -1,0 +1,52 @@
+name: busyer-enterprise
+x-app-image: &app-image
+  image: busyer:2026.0.1-enterprise
+  build:
+    context: ../..
+    dockerfile: deployment/Dockerfile
+    target: enterprise
+x-app-environment: &app-environment
+  BUSYER_EDITION: enterprise
+  BUSYER_DATABASE_URL: postgresql+psycopg://busyer:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment/enterprise/.env}@db:5432/busyer
+  BUSYER_ALLOWED_HOSTS: ${BUSYER_ALLOWED_HOSTS:-["localhost", "127.0.0.1"]}
+  BUSYER_SECURE_COOKIES: ${BUSYER_SECURE_COOKIES:-true}
+  BUSYER_TIMEZONE: ${BUSYER_TIMEZONE:-Europe/Moscow}
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: busyer
+      POSTGRES_USER: busyer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: ["busyer_db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U busyer -d busyer"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    <<: *app-image
+    command: ["busyer", "init-db"]
+    environment: *app-environment
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+  app:
+    <<: *app-image
+    environment: *app-environment
+    ports:
+      - "127.0.0.1:${BUSYER_PUBLIC_PORT:-8050}:8040"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  busyer_db:

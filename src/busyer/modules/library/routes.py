@@ -1,0 +1,268 @@
+from typing import Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Query, Request
+from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import ValidationError
+from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
+
+from busyer.core.errors import DomainError
+from busyer.modules.accounts.models import User
+from busyer.modules.library.models import Item
+from busyer.modules.library.schemas import ItemList, ItemRead, ItemSaved, ItemWrite
+from busyer.modules.library.service import (
+    can_edit,
+    change_state,
+    get_item,
+    item_to_schema,
+    search_items,
+    visible_query,
+    write_item,
+)
+from busyer.web.dependencies import (
+    ApiWriter,
+    AppSettings,
+    CurrentUser,
+    DbSession,
+    FormData,
+)
+from busyer.web.views import render, validate_csrf, validation_message
+
+router = APIRouter()
+Scope = Literal["mine", "shared", "all"]
+KindFilter = Literal["all", "resource", "note", "idea", "task"]
+StateFilter = Literal["inbox", "done", "archived"]
+
+
+def item_values(item: Item) -> dict:
+    return {
+        "kind": item.kind,
+        "title": item.title,
+        "note": item.note,
+        "url": item.resource.url if item.resource else "",
+        "estimated_minutes": item.estimated_minutes,
+        "priority": item.priority,
+        "due_date": item.due_date.isoformat() if item.due_date else "",
+        "visibility": item.visibility,
+    }
+
+
+@router.get("/", include_in_schema=False)
+def library(
+    request: Request,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    scope: Scope = "mine",
+    kind: KindFilter = "all",
+    state: StateFilter = "inbox",
+    q: str = Query(default="", max_length=200),
+    page: int = Query(default=1, ge=1),
+):
+    enterprise = settings.edition == "enterprise"
+    result = search_items(
+        session,
+        user,
+        enterprise=enterprise,
+        scope=scope,
+        kind=kind,
+        state=state,
+        q=q,
+        page=page,
+        page_size=settings.page_size,
+    )
+    base = visible_query(user, scope, enterprise).subquery()
+    counts = dict(session.execute(select(base.c.state, func.count()).group_by(base.c.state)).all())
+    owner_ids = {item.owner_id for item in result.items}
+    authors = {
+        owner.id: owner.name
+        for owner in session.scalars(select(User).where(User.id.in_(owner_ids)))
+    }
+    return render(
+        request,
+        "library.html",
+        resources=result,
+        scope=scope,
+        kind=kind,
+        state=state,
+        q=q,
+        counts=counts,
+        authors=authors,
+        editable=lambda item: can_edit(user, item, enterprise),
+        notice=request.query_params.get("notice", ""),
+    )
+
+
+@router.get("/items/new", include_in_schema=False)
+def new_item(
+    request: Request, user: CurrentUser, kind: Literal["resource", "note", "idea", "task"] = "task"
+):
+    return render(
+        request,
+        "item_form.html",
+        form={"kind": kind, "estimated_minutes": 25, "priority": 1},
+        item=None,
+    )
+
+
+@router.get("/items/{item_id}", include_in_schema=False)
+def detail(
+    request: Request, item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings
+):
+    item = get_item(session, user, item_id, settings.edition == "enterprise")
+    author = session.get(User, item.owner_id)
+    return render(
+        request,
+        "item_detail.html",
+        item=item,
+        author=author,
+        editable=can_edit(user, item, settings.edition == "enterprise"),
+    )
+
+
+@router.get("/items/{item_id}/edit", include_in_schema=False)
+def edit_item(
+    request: Request, item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings
+):
+    item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
+    return render(request, "item_form.html", form=item_values(item), item=item)
+
+
+def parse_item_form(data: dict) -> ItemWrite:
+    values = {key: value for key, value in data.items() if key != "csrf_token"}
+    for key in ("url", "due_date"):
+        if not values.get(key):
+            values[key] = None
+    return ItemWrite(**values)
+
+
+def save_form(request, session, user, settings, data, item=None):
+    validate_csrf(request, data.get("csrf_token", ""))
+    try:
+        result = write_item(
+            session, user, parse_item_form(data), settings.edition == "enterprise", item
+        )
+    except (ValidationError, DomainError) as error:
+        message = validation_message(error) if isinstance(error, ValidationError) else error.message
+        return render(
+            request, "item_form.html", form=data, item=item, error=message, status_code=422
+        )
+    except SQLAlchemyError:
+        session.rollback()
+        return render(
+            request,
+            "item_form.html",
+            form=data,
+            item=item,
+            error="База недоступна. Введённый текст остался в форме.",
+            status_code=503,
+        )
+    return RedirectResponse(
+        f"/items/{result.item.id}?notice={'saved' if result.created else 'exists'}", 303
+    )
+
+
+@router.post("/items", include_in_schema=False)
+def create_item_form(
+    request: Request, session: DbSession, user: CurrentUser, settings: AppSettings, data: FormData
+):
+    return save_form(request, session, user, settings, data)
+
+
+@router.post("/items/{item_id}", include_in_schema=False)
+def update_item_form(
+    request: Request,
+    item_id: UUID,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    data: FormData,
+):
+    item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
+    return save_form(request, session, user, settings, data, item)
+
+
+@router.post("/items/{item_id}/state", include_in_schema=False)
+def set_item_state(
+    request: Request,
+    item_id: UUID,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    data: FormData,
+):
+    validate_csrf(request, data.get("csrf_token", ""))
+    item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
+    change_state(session, user, item, data.get("state", ""), settings.edition == "enterprise")
+    return RedirectResponse("/?notice=updated", 303)
+
+
+@router.get("/api/v1/items", tags=["items"], response_model=ItemList)
+def items_api(
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    scope: Scope = "mine",
+    kind: KindFilter = "all",
+    state: StateFilter = "inbox",
+    q: str = Query(default="", max_length=200),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=12, ge=1, le=100),
+):
+    result = search_items(
+        session,
+        user,
+        enterprise=settings.edition == "enterprise",
+        scope=scope,
+        kind=kind,
+        state=state,
+        q=q,
+        page=page,
+        page_size=page_size,
+    )
+    return {
+        "items": [item_to_schema(item) for item in result.items],
+        "total": result.total,
+        "page": result.page,
+        "page_size": result.page_size,
+    }
+
+
+@router.post(
+    "/api/v1/items",
+    tags=["items"],
+    response_model=ItemSaved,
+    status_code=201,
+    responses={200: {"model": ItemSaved}},
+)
+def create_item_api(data: ItemWrite, session: DbSession, user: ApiWriter, settings: AppSettings):
+    result = write_item(session, user, data, settings.edition == "enterprise")
+    return JSONResponse(
+        {"item": item_to_schema(result.item).model_dump(mode="json"), "created": result.created},
+        status_code=201 if result.created else 200,
+    )
+
+
+@router.put("/api/v1/items/{item_id}", tags=["items"], response_model=ItemRead)
+def update_item_api(
+    item_id: UUID, data: ItemWrite, session: DbSession, user: ApiWriter, settings: AppSettings
+):
+    item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
+    return item_to_schema(
+        write_item(session, user, data, settings.edition == "enterprise", item).item
+    )
+
+
+@router.post("/api/v1/items/{item_id}/state", tags=["items"])
+def state_api(
+    item_id: UUID, state: StateFilter, session: DbSession, user: ApiWriter, settings: AppSettings
+):
+    item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
+    change_state(session, user, item, state, settings.edition == "enterprise")
+    return {"state": item.state}
+
+
+@router.get("/api/v1/items/{item_id}", tags=["items"], response_model=ItemRead)
+def read_item_api(item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings):
+    return item_to_schema(get_item(session, user, item_id, settings.edition == "enterprise"))

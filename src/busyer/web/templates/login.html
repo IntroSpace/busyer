@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Вход — Busyer{% endblock %}
+{% block public_content %}
+  <div class="auth-layout">
+    <div class="auth-intro">
+      <a class="brand" href="/">
+        <span class="brand-mark">b</span>Busyer<span class="brand-dot">.</span>
+      </a>
+      <p class="eyebrow">ПРОСТРАНСТВО ВАШЕЙ КОМАНДЫ</p>
+      <h1>
+        Хорошим идеям
+        <br>
+        нужно место<span class="accent">.</span>
+      </h1>
+      <p>
+        Материалы, заметки и задачи.
+        <br>
+        И время, чтобы к ним вернуться.
+      </p>
+      <div class="auth-art" aria-hidden="true">
+        <div class="art-card art-back">Идея</div>
+        <div class="art-card art-front">
+          25 минут
+          <br>
+          <small>для чего-то важного</small>
+        </div>
+        <span class="art-star">✳</span>
+      </div>
+    </div>
+    <section class="panel auth-card">
+      <h2>Рады снова видеть</h2>
+      <p class="muted">Войди с учётной записью, которую выдал администратор.</p>
+      {% if error %}
+        <div class="error-message" role="alert">{{ error }}</div>
+      {% endif %}
+      <form action="/login" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="username">Логин</label>
+          <input id="username"
+                 name="username"
+                 value="{{ username }}"
+                 maxlength="40"
+                 autocomplete="username"
+                 required
+                 autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input id="password"
+                 name="password"
+                 type="password"
+                 maxlength="128"
+                 autocomplete="current-password"
+                 required>
+        </div>
+        <button class="button full-width">Войти в пространство</button>
+      </form>
+      <p class="hint">Забыл пароль? Обратись к администратору своей компании.</p>
+    </section>
+  </div>
+{% endblock %}

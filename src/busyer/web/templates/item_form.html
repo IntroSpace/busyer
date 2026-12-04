@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from 'icons.html' import icon %}
+{% block title %}{% if item %}Редактировать{% else %}Добавить запись{% endif %} — Busyer{% endblock %}
+{% block content %}
+  <div class="page-width editor-page">
+    <a class="back-link"
+       href="{% if item %}/items/{{ item.id }}{% else %}/{% endif %}">Отмена и возврат</a>
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">ОСВОБОДИ НЕМНОГО МЕСТА В ГОЛОВЕ</p>
+        <h1>
+          {% if item %}Редактировать запись{% else %}Что сохраним{% endif -%}
+          <span class="accent">?</span>
+        </h1>
+        <p class="subtitle">Достаточно самого важного. Детали можно добавить позже.</p>
+      </div>
+    </div>
+    {% if error %}
+      <div class="error-message" role="alert">{{ error }}</div>
+    {% endif %}
+    <form class="editor-form panel"
+          method="post"
+          action="{% if item %}/items/{{ item.id }}{% else %}/items{% endif %}"
+          data-item-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if item %}
+        <input type="hidden" name="kind" value="{{ item.kind }}">
+      {% endif %}
+      <fieldset class="kind-picker" {% if item %}disabled{% endif %}>
+        <legend>Тип записи</legend>
+        {% for value, label in kind_labels.items() %}
+          <label>
+            <input type="radio"
+                   name="kind"
+                   value="{{ value }}"
+                   {% if form.get('kind', 'task') == value %}checked{% endif %}>
+            <span>{{ icon(value if value != 'resource' else 'link', 19) }}{{ label }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+      <div class="field" data-url-field>
+        <label for="item-url">Ссылка</label>
+        <input id="item-url"
+               name="url"
+               type="url"
+               value="{{ form.get('url', '') or '' }}"
+               maxlength="2048"
+               placeholder="https://…">
+        <small>Только для ссылки. Содержимое сайтов не скачивается автоматически.</small>
+      </div>
+      <div class="field">
+        <label for="item-title">Название</label>
+        <input id="item-title"
+               name="title"
+               value="{{ form.get('title', '') }}"
+               maxlength="300"
+               placeholder="К чему хочется вернуться?">
+        <small data-url-hint>Для ссылки можно оставить пустым — возьмём название из адреса.</small>
+      </div>
+      <div class="field">
+        <label for="item-note">Текст и контекст</label>
+        <textarea id="item-note"
+                  name="note"
+                  rows="6"
+                  maxlength="20000"
+                  placeholder="Почему это важно? С чего начать?">{{ form.get('note', '') }}</textarea>
+        <small>Пиши обычным текстом. Абзацы и переносы строк сохранятся.</small>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="item-minutes">Сколько времени нужно, мин</label>
+          <input id="item-minutes"
+                 type="number"
+                 name="estimated_minutes"
+                 value="{{ form.get('estimated_minutes', 25) }}"
+                 min="5"
+                 max="480"
+                 required>
+          <small>Небольшие занятия проще вписать в день.</small>
+        </div>
+        <div class="field">
+          <label for="item-priority">Приоритет</label>
+          <select id="item-priority" name="priority">
+            {% for value, label in [(0, 'Невысокий'), (1, 'Обычный'), (2, 'Высокий')] %}
+              <option value="{{ value }}"
+                      {% if form.get('priority', 1)|int == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="field" data-due-field>
+        <label for="item-due">
+          Желательно закончить до <span class="optional">необязательно</span>
+        </label>
+        <input id="item-due"
+               name="due_date"
+               type="date"
+               value="{{ form.get('due_date', '') or '' }}">
+        <small>Срок для задачи. Сам по себе не занимает время в календаре.</small>
+      </div>
+      {% if enterprise %}
+        <div class="field">
+          <label for="item-visibility">Кому доступна запись</label>
+          <select id="item-visibility" name="visibility">
+            <option value="private"
+                    {% if form.get('visibility', 'private') == 'private' %}selected{% endif %}>Личная — мне и администраторам</option>
+            <option value="shared"
+                    {% if form.get('visibility') == 'shared' %}selected{% endif %}>Общая — всем участникам</option>
+          </select>
+          <small>Общую запись меняет автор или администратор.</small>
+        </div>
+      {% endif %}
+      <div class="form-actions">
+        <a class="button button-secondary"
+           href="{% if item %}/items/{{ item.id }}{% else %}/{% endif %}">Отмена</a>
+        <button class="button" type="submit">{{ icon('check', 18) }}Сохранить запись</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

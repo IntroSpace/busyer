@@ -1,0 +1,74 @@
+"""Общие поля записи и отдельные поля ссылки. У задач пока нет лишней таблицы."""
+
+from datetime import date, datetime
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from busyer.core.database import Base
+from busyer.core.time import utc_now
+
+
+class Item(Base):
+    __tablename__ = "items"
+    __table_args__ = (
+        UniqueConstraint("id", "owner_id", name="uq_items_id_owner"),
+        CheckConstraint("kind IN ('resource', 'note', 'idea', 'task')", name="ck_items_kind"),
+        CheckConstraint("state IN ('inbox', 'done', 'archived')", name="ck_items_state"),
+        CheckConstraint("visibility IN ('private', 'shared')", name="ck_items_visibility"),
+        CheckConstraint("estimated_minutes BETWEEN 5 AND 480", name="ck_items_estimate"),
+        CheckConstraint("priority BETWEEN 0 AND 2", name="ck_items_priority"),
+        Index("ix_items_owner_created", "owner_id", "created_at", "id"),
+        Index("ix_items_visibility_state", "visibility", "state"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    owner_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(20), default="resource")
+    title: Mapped[str] = mapped_column(String(300))
+    note: Mapped[str] = mapped_column(Text, default="")
+    state: Mapped[str] = mapped_column(String(20), default="inbox", server_default="inbox")
+    visibility: Mapped[str] = mapped_column(String(20), default="private", server_default="private")
+    estimated_minutes: Mapped[int] = mapped_column(Integer, default=25, server_default="25")
+    priority: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    due_date: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now, server_default=func.now()
+    )
+    resource: Mapped["Resource | None"] = relationship(
+        back_populates="item", cascade="all, delete-orphan", uselist=False
+    )
+
+
+class Resource(Base):
+    __tablename__ = "resource_details"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["item_id", "owner_id"], ["items.id", "items.owner_id"], ondelete="CASCADE"
+        ),
+        UniqueConstraint("owner_id", "normalized_url", name="uq_resources_owner_url"),
+    )
+
+    item_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    owner_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    url: Mapped[str] = mapped_column(String(2048))
+    normalized_url: Mapped[str] = mapped_column(String(2048))
+    domain: Mapped[str] = mapped_column(String(255))
+    item: Mapped[Item] = relationship(back_populates="resource")

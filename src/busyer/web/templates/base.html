@@ -1,0 +1,132 @@
+{% from 'icons.html' import icon %}
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#df6428">
+    <title>{% block title %}Busyer — место для важного{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}?v=2" type="image/svg+xml">
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='styles.css') }}?v={{ asset_version('styles.css') }}">
+    <script src="{{ url_for('static', path='app.js') }}?v={{ asset_version('app.js') }}" defer>
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Перейти к содержимому</a>
+    {% if user %}
+      <div class="app-shell">
+        <aside class="sidebar" aria-label="Навигация">
+          <a class="brand" href="/" aria-label="Busyer — главная">
+            <span class="brand-mark">b</span>Busyer<span class="brand-dot">.</span>
+          </a>
+          <div class="edition-label">
+            {% if enterprise %}ПРОСТРАНСТВО КОМАНДЫ{% else %}ЛИЧНОЕ ПРОСТРАНСТВО{% endif %}
+          </div>
+          <nav class="main-nav">
+            <a class="nav-link {% if active_page == 'library' and scope|default('mine') == 'mine' %}active{% endif %}"
+               href="/">{{ icon("inbox") }}Моя библиотека</a>
+            <a class="nav-link {% if active_page == 'plan' %}active{% endif %}"
+               href="/plan">{{ icon("calendar") }}План дня</a>
+            {% if enterprise %}
+              <a class="nav-link {% if scope|default('mine') == 'shared' %}active{% endif %}"
+                 href="/?scope=shared">{{ icon("team") }}Общее пространство</a>
+              {% if user.role == "admin" %}
+                <div class="nav-caption">УПРАВЛЕНИЕ</div>
+                <a class="nav-link {% if active_page == 'admin' %}active{% endif %}"
+                   href="/admin">{{ icon("users") }}Пользователи</a>
+                <a class="nav-link {% if scope|default('mine') == 'all' %}active{% endif %}"
+                   href="/?scope=all">{{ icon("layers") }}Записи компании</a>
+              {% endif %}
+            {% endif %}
+          </nav>
+          <div class="sidebar-bottom">
+            <div class="sidebar-note">
+              <span class="tiny-spark">✳</span>
+              <p>
+                Меньше держать в голове.
+                <br>
+                Больше делать для себя.
+              </p>
+            </div>
+            <button class="nav-link help-button"
+                    type="button"
+                    data-open="help-dialog">{{ icon("help") }}Как это работает</button>
+            <div class="space-footer">
+              {% if enterprise %}
+                <a href="/account" class="account-link" aria-label="Аккаунт: {{ user.name }}">
+                  <span class="avatar">{{ user.name[0]|upper }}</span>
+                  <span>{{ user.name }}<small>
+                    {% if user.role == "admin" %}Администратор{% else %}Участник{% endif %}
+                    </small>
+                  </span>
+                </a>
+                <form action="/logout" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="icon-button"
+                          aria-label="Выйти"
+                          title="Выйти">{{ icon('logout', 18) }}</button>
+                </form>
+              {% else %}
+                <span class="avatar">{{ icon('sun', 18) }}</span>
+                <span>Твоё пространство<small>Busyer {{ app_version }}</small>
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </aside>
+        <div class="main-area">
+          <header class="topbar">
+            <div class="breadcrumb">
+              {{ icon('layers', 18) }}<span>
+              {% if active_page == "plan" %}Планирование{% elif active_page == "admin" %}Управление компанией{% elif active_page == "account" %}Аккаунт{% else %}Библиотека{% endif %}
+              </span>
+            </div>
+            <div class="topbar-actions">
+              <time class="today-label"
+                    datetime="{{ today }}">{{ today.strftime("%d.%m.%Y") }}</time>
+              <a class="button"
+                 href="/items/new"
+                 data-new>{{ icon('plus', 18) }}Добавить<kbd>N</kbd>
+              </a>
+            </div>
+          </header>
+          <main class="workspace" id="content">
+            {% block content %}{% endblock %}
+          </main>
+        </div>
+      </div>
+      <dialog id="help-dialog" aria-labelledby="help-title">
+        <div class="dialog-header">
+          <h2 id="help-title">От находки — к действию</h2>
+          <button class="icon-button"
+                  type="button"
+                  data-close
+                  aria-label="Закрыть помощь">{{ icon("close") }}</button>
+        </div>
+        <div class="dialog-body help-steps">
+          <p>
+            <strong>Сохрани важное.</strong> Ссылку, заметку, идею или задачу. Пара слов о контексте поможет вернуться к ней позже.
+          </p>
+          <p>
+            <strong>Оцени время.</strong> Поставь небольшую длительность: 15, 25 или 45 минут. Её можно изменить.
+          </p>
+          <p>
+            <strong>Найди свободное окно.</strong> В плане дня укажи время. Выбери запись или нажми «Подобрать занятия»: сначала попадут приоритетные записи, которые помещаются в окно.
+          </p>
+          <p>
+            <strong>Вернись к результату.</strong> Отмечай завершённые занятия и записи. Лишнее отправляй в архив — его можно восстановить.
+          </p>
+          {% if enterprise %}
+            <p class="muted">Общие записи доступны всем участникам. Их меняет автор или администратор. Администратор также может курировать личные записи сотрудников; действия записываются в журнал.</p>
+          {% endif %}
+        </div>
+      </dialog>
+    {% else %}
+      <main id="content" class="public-page">
+        {% block public_content %}{% endblock %}
+      </main>
+    {% endif %}
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

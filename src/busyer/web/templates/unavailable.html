@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block public_content %}
+  <div class="panel error-card">
+    <h1>Не удалось открыть пространство</h1>
+    <p>Проверь, что база данных запущена и миграции применены.</p>
+    <pre>busyer init-db</pre>
+    <a class="button" href="/">Попробовать снова</a>
+  </div>
+{% endblock %}

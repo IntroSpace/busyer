@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="page-width editor-page">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">ТВОЯ УЧЁТНАЯ ЗАПИСЬ</p>
+        <h1>
+          {{ user.name }}<span class="accent">.</span>
+        </h1>
+        <p class="subtitle">{{ user.username }} · {{ timezone }}</p>
+      </div>
+    </div>
+    {% if error %}
+      <div class="error-message" role="alert">{{ error }}</div>
+    {% endif %}
+    <form class="panel editor-form" action="/account/password" method="post">
+      <h2>Изменить пароль</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label for="current-password">Текущий пароль</label>
+        <input id="current-password"
+               name="current_password"
+               type="password"
+               maxlength="128"
+               autocomplete="current-password"
+               required>
+      </div>
+      <div class="field">
+        <label for="new-password">Новый пароль</label>
+        <input id="new-password"
+               name="password"
+               type="password"
+               minlength="12"
+               maxlength="128"
+               autocomplete="new-password"
+               required>
+        <small>От 12 до 128 символов. После изменения все сеансы завершатся.</small>
+      </div>
+      <button class="button">Сохранить новый пароль</button>
+    </form>
+  </div>
+{% endblock %}

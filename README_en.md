@@ -1,0 +1,231 @@
+# Busyer
+
+[Русский](README.md) · **English**
+
+**2026.0.1 — first public release.**
+
+A small workspace for links, notes, ideas, and tasks. Save something worth returning
+to, estimate how much time it needs, add an available time window, and decide what
+to work on.
+
+Busyer is a web application. The interface is currently in Russian. It needs no
+separate frontend build or external services.
+
+## Features
+
+- Four item types: links, notes, ideas, and tasks.
+- Create, view, edit, complete, archive, and restore items.
+- Search titles and text; filter by type and state; browse paginated results.
+- Estimated duration, priority, and optional task due date.
+- Available time windows with manual scheduling and automatic activity selection.
+- Checks for overlaps, item access, available time, and duplicate bookings.
+- Completed session history. Completing a session and completing an item are separate actions.
+- Duplicate link detection that preserves the original context.
+- Two editions sharing the same application code: **Personal** and **Enterprise**.
+
+| | Personal | Enterprise |
+|---|---|---|
+| Intended use | One person | One company on its own infrastructure |
+| Login and profiles | None | Separate accounts with usernames and passwords |
+| Items and schedule | A single personal workspace | Personal items, a shared library, and an individual schedule for each user |
+| Administration | None | Members, roles, account deactivation, password resets, and item curation |
+| Audit log | Stored in the database | Recent events visible in the administration interface |
+| Default Docker database | SQLite in a dedicated volume | PostgreSQL in a dedicated volume |
+
+**In Enterprise, a personal item is accessible to its author and company administrators.**
+Regular members cannot read other members' personal items. Shared items can be
+modified by their author or an administrator. The interface also explains this policy.
+
+## Run Personal with Docker
+
+From the repository root:
+
+```bash
+docker compose -f deployment/personal/compose.yaml up -d --build
+```
+
+Open <http://127.0.0.1:8040>. No login is required. Database migrations run before
+startup. Data is stored in the `busyer-personal_busyer_data` volume and survives
+container recreation.
+
+If local development already uses that port:
+
+```bash
+BUSYER_PUBLIC_PORT=8045 docker compose -f deployment/personal/compose.yaml up -d --build
+```
+
+Stop the application without removing its data:
+
+```bash
+docker compose -f deployment/personal/compose.yaml down
+```
+
+Personal binds to the loopback interface only. For remote access, use a VPN or an
+authenticating reverse proxy. Choose Enterprise for multiple users.
+
+## Run Enterprise
+
+```bash
+cp deployment/enterprise/.env.example deployment/enterprise/.env
+```
+
+Set `POSTGRES_PASSWORD` in `deployment/enterprise/.env`. For example, generate a
+password with `openssl rand -hex 32`. Compose will refuse to start with an empty
+password. Keep `BUSYER_SECURE_COOKIES=false` for an initial HTTP check on localhost.
+
+```bash
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d --build
+```
+
+An operator creates the first administrator; there is no public registration page:
+
+```bash
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml exec app busyer create-admin --username admin --name "Administrator"
+```
+
+The command prompts for a password without displaying it. Passwords must contain
+12–128 characters. Open <http://127.0.0.1:8050>. Create subsequent accounts through
+the administration interface. Once an active administrator exists, the initial
+bootstrap command cannot create another one.
+
+For deployment, configure your HTTPS reverse proxy or Ingress, add the domain to
+`BUSYER_ALLOWED_HOSTS`, set `BUSYER_SECURE_COOKIES=true`, and configure backups and
+rate limiting for `/login`. PostgreSQL is not exposed on the host. A separate
+`migrate` service applies the schema before the application starts.
+
+This edition serves **one company per installation**. It is not a shared SaaS
+service with multiple organizations in one database.
+
+## Local development
+
+Requires Python 3.13+, uv, and Docker for PostgreSQL.
+
+```bash
+uv sync
+cp .env.example .env
+docker compose up -d --wait db
+uv run busyer init-db
+uv run busyer run --reload
+```
+
+The root `compose.yaml` starts only the development database at
+`127.0.0.1:55432`. It is independent of the installations under `deployment/`.
+Local development defaults to Personal with PostgreSQL so that development can
+exercise the same SQL backend as Enterprise.
+
+To work without Docker:
+
+```bash
+mkdir -p .local
+BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run busyer init-db
+BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run busyer run --reload
+```
+
+Add sample links explicitly:
+
+```bash
+uv run busyer seed-demo
+```
+
+Running the command again does not create duplicates. Demo data is not loaded
+into Enterprise.
+
+## Project structure
+
+```text
+src/busyer/
+├── app.py                  # application assembly and edition selection
+├── manage.py               # startup, migrations, initial administrator
+├── core/
+│   ├── config.py           # settings and edition constraints
+│   ├── database.py         # SQLAlchemy Base and engine
+│   ├── time.py             # UTC and local-time validation
+│   ├── errors.py           # application rule errors
+│   └── audit.py            # event log without item contents
+├── modules/
+│   ├── accounts/           # users, passwords, server-side sessions
+│   ├── library/            # items, search, read and write permissions
+│   ├── planning/           # available windows, sessions, activity selection
+│   └── administration/     # user administration and audit views
+├── web/
+│   ├── dependencies.py     # one transaction per request, current user
+│   ├── views.py            # templates, CSRF, formatting
+│   ├── routes.py           # health check and links API
+│   ├── templates/          # Jinja2 pages and forms
+│   └── static/             # plain CSS, JavaScript, and SVG
+├── migrations/             # shared Alembic history for both editions
+└── models.py               # model registry for Alembic
+
+deployment/
+├── Dockerfile              # shared image stages; personal / enterprise targets
+├── personal/compose.yaml   # personal web application and SQLite
+└── enterprise/             # company web application, migrations, PostgreSQL
+```
+
+Domain modules group models, schemas, services, and routes by responsibility.
+Business rules live in services; HTTP handling and forms live in routers.
+Both editions use the same business logic. Shared settings and database
+connections live in `core/`; domain code lives in `modules/`.
+
+## Version and database schema
+
+The Python distribution, import package, and command are all named `busyer`.
+The version is defined in `pyproject.toml`; the application and CLI read it from
+the installed package metadata:
+
+```bash
+uv run busyer --version
+```
+
+The first release contains one initial migration, `2026_0_1_initial.py`, which
+creates the complete Busyer schema. Prototype migration history is not included.
+Even the first release needs a reproducible database setup. Add future schema
+changes as separate migrations; do not rewrite the initial migration after
+publication.
+
+Further documentation is currently in Russian:
+[architecture and extension guidelines](docs/architecture.md),
+[deployment and backups](docs/operations.md), and [release notes](CHANGELOG.md).
+
+## Checks and API
+
+```bash
+uv run pytest -q
+```
+
+By default, tests exercise Personal on SQLite. Enterprise scenarios run against
+PostgreSQL:
+
+```bash
+BUSYER_TEST_DATABASE_URL=postgresql+psycopg://busyer:busyer@127.0.0.1:55432/busyer uv run pytest -q
+```
+
+Each PostgreSQL test creates a separate `test_<uuid>` schema and removes only
+that schema. Application tables and data are not modified. Enterprise tests are
+skipped when no PostgreSQL test database is configured.
+
+API documentation is available at `/docs`. Main endpoints:
+`/api/v1/items`, `/api/v1/windows`, and `/api/v1/bookings`.
+`/api/v1/resources` also supports saved links. In Enterprise, the API requires an
+active session; writes additionally require the session's `X-CSRF-Token` from
+the current HTML form.
+
+## MVP scope
+
+File attachments, recurring tasks, notifications, external calendar synchronization,
+SSO/LDAP, and separate teams within a company are not implemented yet. Item text
+is plain text, without a Markdown editor. Automatic selection uses a deterministic
+algorithm, without AI or external requests.
+
+Changing an item's estimated duration does not move existing bookings: cancel
+the session and schedule it again. Archiving or completing an item removes its
+unfinished sessions from the schedule. Completed sessions remain in history.
+
+## License
+
+Busyer is distributed under the [Apache License 2.0](LICENSE). It permits personal
+and commercial use, modification, and redistribution, including proprietary
+modifications, and includes an explicit patent grant from contributors.
+
+When redistributing, retain the license and applicable attribution notices,
+including [NOTICE](NOTICE), and mark modified files as changed.

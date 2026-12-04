@@ -1,0 +1,46 @@
+[project]
+name = "busyer"
+version = "2026.0.1"
+description = "Материалы, заметки и задачи с планированием времени. Personal и Enterprise."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    { name = "f.gainullov", email = "f.gainullov@cicada8.ru" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "uvicorn>=0.55.0",
+    "sqlalchemy>=2.0,<3",
+    "alembic>=1.13,<2",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic-settings>=2.6,<3",
+    "jinja2>=3.1,<4",
+    "python-multipart>=0.0.20",
+    "argon2-cffi>=25.1,<26",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.17.0",
+    "pytest>=8.3,<10",
+    "ruff>=0.9",
+]
+
+[project.scripts]
+busyer = "busyer.manage:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[build-system]
+requires = ["uv_build>=0.12.14,<0.13.0"]
+build-backend = "uv_build"

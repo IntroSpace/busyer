@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block public_content %}
+  <div class="panel error-card">
+    <a class="brand" href="/">
+      <span class="brand-mark">b</span>Busyer<span class="brand-dot">.</span>
+    </a>
+    <h1>Нужно кое-что проверить</h1>
+    <p role="alert">{{ error }}</p>
+    <div class="form-actions">
+      <button class="button button-secondary" type="button" data-back>Вернуться назад</button>
+      <a class="button" href="/">Открыть библиотеку</a>
+    </div>
+  </div>
+{% endblock %}

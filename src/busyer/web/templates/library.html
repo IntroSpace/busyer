@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from 'icons.html' import icon %}
+{% block content %}
+  <div class="library-page page-width">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">МЕСТО ДЛЯ ТОГО, ЧТО ВАЖНО</p>
+        <h1>
+          {% if scope == "shared" %}Общее пространство{% elif scope == "all" %}Записи компании{% else %}Моя библиотека{% endif -%}
+          <span class="accent">.</span>
+        </h1>
+        <p class="subtitle">Сохраняй полезное. Выделяй время. Двигайся дальше.</p>
+      </div>
+      <a class="quiet-link" href="/plan">{{ icon('calendar', 18) }}Перейти к плану дня</a>
+    </section>
+    {% if notice in ["saved", "exists", "updated"] %}
+      <div class="notice" role="status">{{ icon('check', 18) }}{% if notice == "exists" %}Эта ссылка уже у тебя. Первая запись и твой контекст сохранены.{% elif notice == "updated" %}Изменения сохранены.{% else %}Ссылка сохранена.{% endif %}
+        <button type="button"
+                class="icon-button"
+                data-dismiss
+                aria-label="Скрыть сообщение">{{ icon('close', 16) }}</button>
+      </div>
+    {% endif %}
+    {% if scope == "all" %}
+      <p class="info-strip">Здесь доступны личные и общие записи сотрудников. Изменения сохраняются в журнале.</p>
+    {% endif %}
+    <div class="library-toolbar">
+      <nav class="state-tabs" aria-label="Состояние записей">
+        {% for value, label in state_labels.items() %}
+          <a class="state-tab {% if state == value %}selected{% endif %}"
+             href="{{ request.url.include_query_params(state=value, page=1) }}"
+             {% if state == value %}aria-current="page"{% endif %}>{{ label }}<span>{{ counts.get(value, 0) }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+      <form class="search-form" action="/" method="get">
+        <input type="hidden" name="scope" value="{{ scope }}">
+        <input type="hidden" name="state" value="{{ state }}">
+        <label class="search-input">
+          {{ icon('search', 18) }}<input type="search"
+                                         name="q"
+                                         value="{{ q }}"
+                                         maxlength="200"
+                                         placeholder="Найти запись…"
+                                         aria-label="Поиск по названию и тексту">
+        </label>
+        <label class="sr-only" for="kind-filter">Тип записи</label>
+        <select name="kind" id="kind-filter" data-auto-submit>
+          <option value="all">Все типы</option>
+          {% for value, label in kind_labels.items() %}
+            <option value="{{ value }}"
+                    {% if kind == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="button button-secondary search-submit" type="submit">Найти</button>
+      </form>
+    </div>
+    <div class="list-caption">
+      <span>{{ resources.total }} {{ resources.total|plural_ru("запись", "записи", "записей") }}{% if q %} по запросу «{{ q }}»{% endif %}</span>
+      <span>Приоритетные — выше</span>
+    </div>
+    <section class="items-scroll" aria-label="Записи библиотеки" tabindex="0">
+      {% if resources.items %}
+        <div class="item-list">
+          {% for item in resources.items %}
+            <article class="item-card" id="item-{{ item.id }}">
+              <span class="kind-icon kind-{{ item.kind }}">{{ icon(item.kind if item.kind != 'resource' else 'link', 22) }}</span>
+              <div class="item-body">
+                <div class="item-meta">
+                  <span>{{ kind_labels[item.kind] }}</span>
+                  {% if item.resource %}
+                    <span>{{ item.resource.domain.removeprefix("www.") }}</span>
+                  {% endif %}
+                  {% if item.visibility == "shared" %}
+                    <span class="shared-label">Общее</span>
+                  {% endif %}
+                  {% if scope != "mine" %}
+                    <span>{{ authors.get(item.owner_id, 'Автор') }}</span>
+                  {% endif %}
+                </div>
+                <h2>
+                  <a href="/items/{{ item.id }}">{{ item.title }}</a>
+                </h2>
+                {% if item.note %}
+                  <p class="item-preview">{{ item.note }}</p>
+                {% endif %}
+                <div class="item-bottom">
+                  <span>{{ icon('clock', 14) }}{{ item.estimated_minutes }} мин</span>
+                  {% if item.priority == 2 %}
+                    <span class="priority-label">Высокий приоритет</span>
+                  {% endif %}
+                  {% if item.due_date %}
+                    <span class="{% if item.due_date < today and item.state == 'inbox' %}overdue{% endif %}">До {{ item.due_date.strftime("%d.%m.%Y") }}</span>
+                  {% endif %}
+                  <time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at|local_date(timezone) }}</time>
+                </div>
+              </div>
+              <div class="card-actions">
+                {% if item.state == "inbox" %}
+                  <a class="icon-button"
+                     href="/plan?item={{ item.id }}"
+                     aria-label="Запланировать: {{ item.title }}"
+                     title="Выделить время">{{ icon('calendar', 18) }}</a>
+                {% endif %}
+                {% if editable(item) %}
+                  <a class="icon-button"
+                     href="/items/{{ item.id }}/edit"
+                     aria-label="Редактировать: {{ item.title }}"
+                     title="Редактировать">{{ icon('edit', 18) }}</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-icon">{{ icon('layers', 34) }}</span>
+          <h2>
+            {% if q or kind != "all" %}Пока ничего не нашлось{% elif state == "done" %}Здесь будут завершённые записи{% elif state == "archived" %}В архиве пока пусто{% elif scope == "shared" %}Хорошими находками можно делиться{% else %}Дай хорошей идее место{% endif %}
+          </h2>
+          <p>
+            {% if q or kind != "all" %}Попробуй другой запрос или выбери все типы записей.{% elif state != "inbox" %}Записи появятся здесь, когда ты изменишь их состояние.{% else %}Сохрани ссылку, запиши мысль или добавь первую задачу.<br>А время для неё найдём в плане дня.{% endif %}
+          </p>
+          {% if state == "inbox" and not q %}
+            <a class="button" href="/items/new">{{ icon('plus', 18) }}Добавить запись</a>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if resources.total > resources.page_size %}
+        <nav class="pagination" aria-label="Страницы записей">
+          {% if resources.page > 1 %}
+            <a class="button button-secondary"
+               href="{{ request.url.include_query_params(page=resources.page - 1) }}">Предыдущая</a>
+          {% endif %}
+          <span>{{ resources.page }} / {{ (resources.total + resources.page_size - 1) // resources.page_size }}</span>
+          {% if resources.page * resources.page_size < resources.total %}
+            <a class="button button-secondary"
+               href="{{ request.url.include_query_params(page=resources.page + 1) }}">Следующая</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </section>
+    <footer class="content-footer">
+      <span>Небольшие шаги тоже считаются.</span>
+      <span>Сохрани сейчас. Вернись с вниманием.</span>
+    </footer>
+  </div>
+{% endblock %}

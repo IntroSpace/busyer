@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% from 'icons.html' import icon %}
+{% block title %}Пользователи — Busyer{% endblock %}
+{% block content %}
+  <div class="page-width">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">УПРАВЛЕНИЕ ПРОСТРАНСТВОМ</p>
+        <h1>
+          Люди и доступ<span class="accent">.</span>
+        </h1>
+        <p class="subtitle">Учётные записи команды, роли и история изменений.</p>
+      </div>
+      <a class="button button-secondary" href="/?scope=all">Записи компании</a>
+    </section>
+    {% if error %}
+      <div class="error-message" role="alert">{{ error }}</div>
+    {% endif %}
+    {% if request.query_params.get("notice") %}
+      <div class="notice" role="status">Изменения сохранены.</div>
+    {% endif %}
+    <div class="admin-layout">
+      <section>
+        <h2 class="section-title">
+          Участники <span class="badge">{{ users|length }}</span>
+        </h2>
+        <div class="users-list">
+          {% for account in users %}
+            <details class="panel user-card">
+              <summary>
+                <span class="avatar">{{ account.name[0]|upper }}</span>
+                <span class="user-name">{{ account.name }}<small>{{ account.username }} · {{ account.timezone }}</small>
+                </span>
+                <span class="badge">
+                  {% if account.role == "admin" %}Администратор{% else %}Участник{% endif %}
+                </span>
+                <span class="{% if account.is_active %}active-label{% else %}muted{% endif %}">
+                  {% if account.is_active %}Активен{% else %}Отключён{% endif %}
+                </span>
+              </summary>
+              <div class="user-controls">
+                <form action="/admin/users/{{ account.id }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="name-{{ account.id }}">Имя</label>
+                      <input id="name-{{ account.id }}"
+                             name="name"
+                             value="{{ account.name }}"
+                             maxlength="100"
+                             required>
+                    </div>
+                    <div class="field">
+                      <label for="role-{{ account.id }}">Роль</label>
+                      <select id="role-{{ account.id }}" name="role">
+                        <option value="member"
+                                {% if account.role == 'member' %}selected{% endif %}>Участник</option>
+                        <option value="admin"
+                                {% if account.role == 'admin' %}selected{% endif %}>Администратор</option>
+                      </select>
+                    </div>
+                  </div>
+                  <label class="checkbox-label">
+                  <input type="checkbox"
+                         name="is_active"
+                         {% if account.is_active %}checked{% endif %}>Учётная запись активна</label>
+                  <button class="button button-secondary">Сохранить доступ</button>
+                  <p class="hint">Изменение завершит все сеансы этого пользователя.</p>
+                </form>
+                <form class="reset-form"
+                      action="/admin/users/{{ account.id }}/password"
+                      method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <div class="field">
+                    <label for="reset-{{ account.id }}">Задать новый пароль</label>
+                    <input id="reset-{{ account.id }}"
+                           name="password"
+                           type="password"
+                           minlength="12"
+                           maxlength="128"
+                           autocomplete="new-password"
+                           required>
+                    <small>От 12 до 128 символов. Текущие сеансы завершатся.</small>
+                  </div>
+                  <button class="button button-quiet">Сменить пароль пользователя</button>
+                </form>
+              </div>
+            </details>
+          {% endfor %}
+        </div>
+        <section class="audit-section">
+          <h2 class="section-title">Последние события</h2>
+          <div class="panel audit-list">
+            {% for event in events %}
+              <div class="audit-row">
+                <span>{{ names.get(event.actor_id, 'Системный пользователь') }}<small>{{ audit_labels.get(event.action, "Изменения в пространстве") }}</small>
+                </span>
+                <time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at|local_date(timezone) }}</time>
+              </div>
+            {% else %}
+              <p class="muted">Здесь появятся события создания и изменения записей и пользователей.</p>
+            {% endfor %}
+          </div>
+        </section>
+      </section>
+      <aside>
+        <form class="panel create-user-form" method="post" action="/admin/users">
+          <h2>Добавить участника</h2>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="field">
+            <label for="new-name">Имя</label>
+            <input id="new-name"
+                   name="name"
+                   value="{{ form.get('name', '') if form else '' }}"
+                   maxlength="100"
+                   required>
+          </div>
+          <div class="field">
+            <label for="new-username">Логин</label>
+            <input id="new-username"
+                   name="username"
+                   value="{{ form.get('username', '') if form else '' }}"
+                   minlength="3"
+                   maxlength="40"
+                   pattern="[a-z][a-z0-9._\-]{2,39}"
+                   autocomplete="off"
+                   required>
+            <small>Латинские буквы, цифры, точка, дефис.</small>
+          </div>
+          <div class="field">
+            <label for="new-user-password">Пароль</label>
+            <input id="new-user-password"
+                   type="password"
+                   name="password"
+                   minlength="12"
+                   maxlength="128"
+                   autocomplete="new-password"
+                   required>
+          </div>
+          <div class="field">
+            <label for="new-role">Роль</label>
+            <select id="new-role" name="role">
+              <option value="member">Участник</option>
+              <option value="admin">Администратор</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-timezone">Часовой пояс</label>
+            <input id="new-timezone"
+                   name="timezone"
+                   value="{{ settings.timezone }}"
+                   maxlength="100"
+                   required>
+            <small>Например, Europe/Moscow.</small>
+          </div>
+          <button class="button full-width">{{ icon('plus', 18) }}Добавить участника</button>
+          <p class="hint">Передай данные для входа сотруднику безопасным способом. Он сможет изменить пароль в аккаунте.</p>
+        </form>
+      </aside>
+    </div>
+  </div>
+{% endblock %}
