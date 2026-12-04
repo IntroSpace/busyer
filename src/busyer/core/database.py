@@ -10,7 +10,7 @@ class Base(DeclarativeBase):
 
 def create_db_engine(database_url: str) -> Engine:
     options = (
-        {"check_same_thread": False}
+        {"check_same_thread": False, "isolation_level": None}
         if database_url.startswith("sqlite")
         else {"connect_timeout": 3}
     )
@@ -22,5 +22,12 @@ def create_db_engine(database_url: str) -> Engine:
         @event.listens_for(engine, "connect")
         def enable_foreign_keys(connection, _):
             connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute("PRAGMA busy_timeout=5000")
+
+        @event.listens_for(engine, "begin")
+        def begin_sqlite_transaction(connection):
+            # SQLite обслуживает одного владельца. Резервируем запись до чтения:
+            # SAVEPOINT участвует в откате, а параллельные сохранения ждут друг друга.
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
 
     return engine
