@@ -11,6 +11,12 @@ docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.0.1-ent
 
 Каталоги редакций содержат Compose и настройки установки. Исполняемый код в образах одинаковый. Контейнер запускается от непривилегированного пользователя, с корневой файловой системой только для чтения; запись доступна в том данных Personal и временном `/tmp`.
 
+Основные `compose.yaml` скачивают готовые образы из `ghcr.io/introspace/busyer`.
+Версию можно выбрать через `BUSYER_VERSION`, другой адрес образа — через `BUSYER_IMAGE`.
+Первая опубликованная сборка предназначена для `linux/amd64`.
+Для локальной сборки добавь вторым файлом соответствующий `compose.build.yaml`,
+как показано в README. Данные и настройки редакции остаются в основном Compose.
+
 ## Настройки
 
 | Переменная | Назначение |
@@ -29,16 +35,18 @@ docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.0.1-ent
 
 ## Обновление
 
-Сначала сделай резервную копию. Затем получи новый код, собери образы и перезапусти установку. Для Enterprise явно выполни миграции перед новым приложением, не совмещая старую версию приложения с изменяемой схемой:
+Сначала сделай резервную копию и укажи нужный `BUSYER_VERSION` в `.env` установки.
+Затем скачай образы. Для Enterprise явно выполни миграции перед новым приложением:
 
 ```bash
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml pull
 docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml stop app
-docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml build
 docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml run --rm migrate
 docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d
 ```
 
-Для Personal останови контейнер, сделай копию SQLite и выполни `up -d --build`. Стартовая команда применит миграции.
+Для Personal останови контейнер, сделай копию SQLite, выполни `pull` и `up -d --wait`.
+Стартовая команда применит миграции. Не удаляй том с данными при обновлении.
 
 ## Резервная копия Personal
 

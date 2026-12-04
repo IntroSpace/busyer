@@ -33,10 +33,14 @@
 
 ## Быстрый запуск Personal в Docker
 
+Готовые образы выпуска скачиваются из GHCR; опубликованная сборка — `linux/amd64`.
+До публикации первого выпуска используй сборку из исходников ниже.
+
 Из корня репозитория:
 
 ```bash
-docker compose -f deployment/personal/compose.yaml up -d --build
+docker compose -f deployment/personal/compose.yaml pull
+docker compose -f deployment/personal/compose.yaml up -d --wait
 ```
 
 Сайт: <http://127.0.0.1:8040>. Вход не требуется. Миграции выполняются перед запуском. Данные находятся в томе `busyer-personal_busyer_data` и сохраняются после пересоздания контейнера.
@@ -44,7 +48,7 @@ docker compose -f deployment/personal/compose.yaml up -d --build
 Если порт занят локальной разработкой:
 
 ```bash
-BUSYER_PUBLIC_PORT=8045 docker compose -f deployment/personal/compose.yaml up -d --build
+BUSYER_PUBLIC_PORT=8045 docker compose -f deployment/personal/compose.yaml up -d --wait
 ```
 
 Остановка без удаления данных:
@@ -64,7 +68,8 @@ cp deployment/enterprise/.env.example deployment/enterprise/.env
 В `deployment/enterprise/.env` задай `POSTGRES_PASSWORD`: например, сгенерированный `openssl rand -hex 32`. Пустой пароль не позволит запустить Compose. Для первичной проверки на localhost оставь `BUSYER_SECURE_COOKIES=false`.
 
 ```bash
-docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d --build
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml pull
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d --wait
 ```
 
 Первого администратора создаёт оператор, а не публичная страница регистрации:
@@ -78,6 +83,20 @@ docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/co
 Для рабочего развёртывания подключи свой HTTPS reverse proxy или Ingress, добавь домен в `BUSYER_ALLOWED_HOSTS`, включи `BUSYER_SECURE_COOKIES=true`, настрой резервное копирование и ограничение частоты запросов к `/login`. База наружу не опубликована. За один запуск схемы отвечает отдельный сервис `migrate`; приложение стартует после него.
 
 Эта редакция обслуживает **одну компанию на одну установку**. Общего SaaS с несколькими организациями в одной базе здесь нет.
+
+## Сборка Docker из исходников
+
+Для проверки своего кода без публикации образов добавь `compose.build.yaml`:
+
+```bash
+docker compose -f deployment/personal/compose.yaml -f deployment/personal/compose.build.yaml up -d --build --wait
+```
+
+Для Enterprise сначала подготовь `.env`, как описано выше:
+
+```bash
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml -f deployment/enterprise/compose.build.yaml up -d --build --wait
+```
 
 ## Локальная разработка
 
@@ -137,8 +156,8 @@ src/busyer/
 
 deployment/
 ├── Dockerfile              # общая основа и цели personal / enterprise
-├── personal/compose.yaml   # личный сайт и SQLite
-└── enterprise/             # сайт компании, миграции и PostgreSQL
+├── personal/               # Compose готового образа, сборка из исходников, инструкция
+└── enterprise/             # сайт компании, миграции, PostgreSQL и сборка из исходников
 ```
 
 В каждом предметном модуле: `models.py`, `schemas.py`, `service.py`, `routes.py`. Правила находятся в сервисах, HTTP и формы — в роутерах. Отдельных копий бизнес-логики для двух редакций нет.
@@ -160,7 +179,8 @@ uv run busyer --version
 миграциями, начальная после публикации не переписывается.
 
 Подробнее: [архитектура и правила расширения](docs/architecture.md),
-[развёртывание и резервные копии](docs/operations.md), [состав выпуска](CHANGELOG.md).
+[развёртывание и резервные копии](docs/operations.md), [состав выпуска](CHANGELOG.md),
+[как опубликовать релиз на GitHub](docs/releasing.md).
 
 ## Проверки
 
@@ -179,6 +199,13 @@ BUSYER_TEST_DATABASE_URL=postgresql+psycopg://busyer:busyer@127.0.0.1:55432/busy
 API описано в `/docs`. Основные маршруты: `/api/v1/items`, `/api/v1/windows`, `/api/v1/bookings`.
 Для работы со ссылками также есть `/api/v1/resources`. В Enterprise API требует активную
 сессию; изменения дополнительно требуют `X-CSRF-Token` из формы текущей сессии.
+
+## GitHub и выпуск версий
+
+Push в `main` и Pull Request запускают CI. Тег `v2026.0.1` запускает проверки,
+публикацию Personal и Enterprise в GHCR и подготовку черновика Release с установочными
+архивами. Перед первым публичным выпуском следуй [короткой инструкции](docs/releasing.md).
+Вручную добавлять токены в Secrets не требуется.
 
 ## Границы MVP
 

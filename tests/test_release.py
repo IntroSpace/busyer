@@ -1,3 +1,4 @@
+import tomllib
 from pathlib import Path
 
 from alembic import command
@@ -12,10 +13,13 @@ from busyer.manage import upgrade_database
 
 
 def test_release_identity(client):
+    version = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())["project"][
+        "version"
+    ]
     info = client.get("/openapi.json").json()["info"]
     assert info["title"] == "Busyer"
-    assert info["version"] == busyer.__version__ == "2026.0.1"
-    assert "Busyer 2026.0.1" in client.get("/").text
+    assert info["version"] == busyer.__version__ == version
+    assert f"Busyer {version}" in client.get("/").text
     assert "Busyer" in client.get("/static/favicon.svg").text
 
 

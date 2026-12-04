@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem in Busyer.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Busyer version
+      placeholder: 2026.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Personal
+        - Enterprise
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation
+      options:
+        - Published Docker image
+        - Docker image built from source
+        - Local Python environment
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, what did you expect, and what happened?
+    validations:
+      required: true

@@ -38,10 +38,14 @@ modified by their author or an administrator. The interface also explains this p
 
 ## Run Personal with Docker
 
+Release images are downloaded from GHCR and target `linux/amd64`. Until the first
+release is published, use the source build described below.
+
 From the repository root:
 
 ```bash
-docker compose -f deployment/personal/compose.yaml up -d --build
+docker compose -f deployment/personal/compose.yaml pull
+docker compose -f deployment/personal/compose.yaml up -d --wait
 ```
 
 Open <http://127.0.0.1:8040>. No login is required. Database migrations run before
@@ -51,7 +55,7 @@ container recreation.
 If local development already uses that port:
 
 ```bash
-BUSYER_PUBLIC_PORT=8045 docker compose -f deployment/personal/compose.yaml up -d --build
+BUSYER_PUBLIC_PORT=8045 docker compose -f deployment/personal/compose.yaml up -d --wait
 ```
 
 Stop the application without removing its data:
@@ -74,7 +78,8 @@ password with `openssl rand -hex 32`. Compose will refuse to start with an empty
 password. Keep `BUSYER_SECURE_COOKIES=false` for an initial HTTP check on localhost.
 
 ```bash
-docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d --build
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml pull
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d --wait
 ```
 
 An operator creates the first administrator; there is no public registration page:
@@ -95,6 +100,20 @@ rate limiting for `/login`. PostgreSQL is not exposed on the host. A separate
 
 This edition serves **one company per installation**. It is not a shared SaaS
 service with multiple organizations in one database.
+
+## Build Docker images from source
+
+To run your changes without publishing images, add `compose.build.yaml`:
+
+```bash
+docker compose -f deployment/personal/compose.yaml -f deployment/personal/compose.build.yaml up -d --build --wait
+```
+
+For Enterprise, prepare `.env` as described above first:
+
+```bash
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml -f deployment/enterprise/compose.build.yaml up -d --build --wait
+```
 
 ## Local development
 
@@ -158,8 +177,8 @@ src/busyer/
 
 deployment/
 ├── Dockerfile              # shared image stages; personal / enterprise targets
-├── personal/compose.yaml   # personal web application and SQLite
-└── enterprise/             # company web application, migrations, PostgreSQL
+├── personal/               # release Compose, source build override, installation guide
+└── enterprise/             # company app, migrations, PostgreSQL, source build override
 ```
 
 Domain modules group models, schemas, services, and routes by responsibility.
@@ -185,7 +204,8 @@ publication.
 
 Further documentation is currently in Russian:
 [architecture and extension guidelines](docs/architecture.md),
-[deployment and backups](docs/operations.md), and [release notes](CHANGELOG.md).
+[deployment and backups](docs/operations.md), [release notes](CHANGELOG.md), and
+[the GitHub release guide](docs/releasing.md).
 
 ## Checks and API
 
@@ -209,6 +229,13 @@ API documentation is available at `/docs`. Main endpoints:
 `/api/v1/resources` also supports saved links. In Enterprise, the API requires an
 active session; writes additionally require the session's `X-CSRF-Token` from
 the current HTML form.
+
+## GitHub and releases
+
+Pushes to `main` and pull requests run CI. A `v2026.0.1` tag runs checks,
+publishes Personal and Enterprise images to GHCR, and prepares a draft release
+with installation bundles. The repository owner publishes the draft after review.
+No manually configured token secret is needed. See the [release guide](docs/releasing.md).
 
 ## MVP scope
 

@@ -1,11 +1,7 @@
 name: busyer-personal
 services:
   app:
-    image: busyer:2026.0.1-personal
-    build:
-      context: ../..
-      dockerfile: deployment/Dockerfile
-      target: personal
+    image: ${BUSYER_IMAGE:-ghcr.io/introspace/busyer}:${BUSYER_VERSION:-2026.0.1}-personal
     command: ["sh", "-c", "busyer init-db && exec busyer run"]
     environment:
       BUSYER_EDITION: personal
