@@ -10,7 +10,7 @@
       <div class="detail-actions">
         <a class="button" href="/items/{{ item.id }}">Вспомнить контекст</a>
         <a class="button button-secondary" href="/plan?item={{ item.id }}">Выделить время</a>
-        {% if editable(item) %}<form method="post" action="/items/{{ item.id }}/state"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="state" value="archived"><button class="text-button">Больше не актуально · в архив</button></form>{% endif %}
+        {% if editable(item) %}<form method="post" action="/items/{{ item.id }}/state"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="state" value="archived"><input type="hidden" name="return_to" value="/revisit"><button class="text-button">Больше не актуально · в архив</button></form>{% endif %}
       </div>
       <form class="snooze-form" method="post" action="/revisit/{{ item.id }}/snooze"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="until-{{ item.id }}">Вернуться позже</label><input id="until-{{ item.id }}" name="until" type="date" value="{{ default_day }}" required><button class="button button-secondary">Отложить</button></form>
     </article>

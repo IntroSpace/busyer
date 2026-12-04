@@ -191,3 +191,16 @@ def test_download_checks_redirects_and_size(monkeypatch, mode):
     monkeypatch.setattr(fetcher.http.client, "HTTPConnection", Connection)
     with pytest.raises(PreviewError):
         fetcher.download("http://example.org", monotonic() + 2, 16)
+
+
+def test_cover_inherits_item_permissions(enterprise_app):
+    from test_platform import enterprise_write, sign_in
+
+    with sign_in(enterprise_app, "alice") as alice, sign_in(enterprise_app, "bob") as bob:
+        item = enterprise_write(alice, kind="resource", url="https://example.org/private")
+        with enterprise_app.state.session_factory() as session, session.begin():
+            resource = session.get(Item, UUID(item["id"])).resource
+            resource.preview_image = b"\x89PNG\r\n\x1a\n"
+            resource.preview_content_type = "image/png"
+        assert alice.get(f"/items/{item['id']}/cover").status_code == 200
+        assert bob.get(f"/items/{item['id']}/cover").status_code == 404

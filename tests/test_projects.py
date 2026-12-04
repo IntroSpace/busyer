@@ -124,3 +124,33 @@ def test_company_collection_progress_is_per_user(enterprise_app):
         )
         with enterprise_app.state.session_factory() as session:
             assert session.scalar(select(ProjectProgress)) is None
+
+
+def test_shared_collection_cannot_leak_private_items(enterprise_app):
+    with sign_in(enterprise_app, "alice") as alice, sign_in(enterprise_app, "bob") as bob:
+        shared = project(alice, visibility="shared")
+        item = enterprise_write(alice, title="Общее", visibility="shared", project_id=shared["id"])
+        changed = alice.put(
+            f"/api/v1/items/{item['id']}",
+            json={
+                "kind": "note",
+                "title": "Не сохранять",
+                "visibility": "private",
+                "project_id": shared["id"],
+            },
+            headers={"X-CSRF-Token": csrf(alice)},
+        )
+        assert changed.status_code == 400
+        assert bob.get(f"/api/v1/items/{item['id']}").json()["title"] == "Общее"
+        own = enterprise_write(bob, title="Моя запись")
+        denied = bob.put(
+            f"/api/v1/items/{own['id']}",
+            json={
+                "kind": "note",
+                "title": "Моя запись",
+                "visibility": "shared",
+                "project_id": shared["id"],
+            },
+            headers={"X-CSRF-Token": csrf(bob)},
+        )
+        assert denied.status_code == 403

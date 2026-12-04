@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 from busyer.core.audit import record_event
 from busyer.core.errors import DomainError
 from busyer.modules.accounts.models import User
+from busyer.modules.library.models import Item
 from busyer.modules.library.service import can_read
 from busyer.modules.projects.models import Project, ProjectEntry, ProjectProgress
 from busyer.modules.projects.schemas import ProjectRead, ProjectWrite
@@ -17,7 +18,9 @@ def editable(user: User, project: Project, enterprise: bool) -> bool:
     return project.owner_id == user.id or (enterprise and user.role == "admin")
 
 
-def get_project(session: Session, user: User, project_id: UUID, enterprise=False, edit=False):
+def get_project(
+    session: Session, user: User, project_id: UUID, enterprise: bool = False, edit: bool = False
+) -> Project:
     project = session.get(Project, project_id)
     allowed = project and (
         editable(user, project, enterprise) or (enterprise and project.visibility == "shared")
@@ -29,7 +32,9 @@ def get_project(session: Session, user: User, project_id: UUID, enterprise=False
     return project
 
 
-def list_projects(session: Session, user: User, enterprise=False, archived=False):
+def list_projects(
+    session: Session, user: User, enterprise: bool = False, archived: bool = False
+) -> list[Project]:
     access = Project.owner_id == user.id
     if enterprise:
         access = or_(access, Project.visibility == "shared", user.role == "admin")
@@ -42,7 +47,13 @@ def list_projects(session: Session, user: User, enterprise=False, archived=False
     )
 
 
-def write_project(session, user, data: ProjectWrite, enterprise=False, project=None):
+def write_project(
+    session: Session,
+    user: User,
+    data: ProjectWrite,
+    enterprise: bool = False,
+    project: Project | None = None,
+) -> Project:
     if data.visibility == "shared" and not enterprise:
         raise DomainError("Общие подборки доступны в Enterprise.")
     if project and not editable(user, project, enterprise):
@@ -57,7 +68,9 @@ def write_project(session, user, data: ProjectWrite, enterprise=False, project=N
     return project
 
 
-def assign_project(session, user, item, project_id, enterprise=False):
+def assign_project(
+    session: Session, user: User, item: Item, project_id: UUID | None, enterprise: bool = False
+) -> None:
     current = session.scalar(select(ProjectEntry).where(ProjectEntry.item_id == item.id))
     if current and current.project_id == project_id:
         project = get_project(session, user, project_id, enterprise, edit=True)
@@ -95,7 +108,9 @@ def assign_project(session, user, item, project_id, enterprise=False):
     session.expire(item, ["project_entry"])
 
 
-def entries(session, user, project, enterprise=False):
+def entries(
+    session: Session, user: User, project: Project, enterprise: bool = False
+) -> list[ProjectEntry]:
     rows = session.scalars(
         select(ProjectEntry)
         .options(joinedload(ProjectEntry.item))
@@ -105,7 +120,14 @@ def entries(session, user, project, enterprise=False):
     return [row for row in rows if can_read(user, row.item, enterprise)]
 
 
-def set_progress(session, user, project, item_id, done, enterprise=False):
+def set_progress(
+    session: Session,
+    user: User,
+    project: Project,
+    item_id: UUID,
+    done: bool,
+    enterprise: bool = False,
+) -> None:
     if project.visibility != "shared" or not enterprise:
         raise DomainError("Личный прогресс доступен в общих подборках.")
     row = session.get(ProjectEntry, (project.id, item_id))
@@ -134,7 +156,7 @@ def set_progress(session, user, project, item_id, done, enterprise=False):
     record_event(session, user.id, "project.progress", item_id)
 
 
-def to_schema(project):
+def to_schema(project: Project) -> ProjectRead:
     return ProjectRead(
         id=project.id,
         owner_id=project.owner_id,
@@ -142,4 +164,15 @@ def to_schema(project):
         description=project.description,
         visibility=project.visibility,
         archived=project.archived,
+    )
+
+
+def archive_project(
+    session: Session, user: User, project: Project, archived: bool, enterprise: bool = False
+) -> None:
+    if not editable(user, project, enterprise):
+        raise DomainError("Недостаточно прав.", 403)
+    project.archived = archived
+    record_event(
+        session, user.id, "project.archived" if archived else "project.restored", project.id
     )

@@ -10,6 +10,7 @@
     {% elif request.query_params.get("notice") == "saved" %}
       <div class="notice" role="status">Запись сохранена. Можно спокойно вернуться позже.</div>
     {% endif %}
+    {% if project %}<p><a class="quiet-link" href="/projects/{{ project.id }}">Проект: {{ project.title }}</a></p>{% endif %}
     <article class="panel detail-card">
       <div class="detail-heading">
         <span class="kind-icon kind-{{ item.kind }}">{{ icon(item.kind if item.kind != 'resource' else 'link', 26) }}</span>
@@ -57,6 +58,7 @@
         <p class="muted">Контекст пока не добавлен.{% if editable %} Его можно дописать при редактировании.{% endif %}
         </p>
       {% endif %}
+      {% if enterprise and item.visibility == 'shared' and editable %}<p class="hint">Завершение общей записи действует для всех. Личное прохождение отмечается в общей подборке.</p>{% endif %}
       <div class="detail-actions">
         {% if item.state == "inbox" %}
           <a class="button"

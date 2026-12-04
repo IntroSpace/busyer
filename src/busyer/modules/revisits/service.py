@@ -3,9 +3,11 @@
 from datetime import datetime, timedelta
 
 from sqlalchemy import and_, func, or_, select
+from sqlalchemy.orm import Session
 
 from busyer.core.errors import DomainError
 from busyer.core.time import as_utc, utc_now
+from busyer.modules.accounts.models import User
 from busyer.modules.library.models import Item
 from busyer.modules.planning.models import TimeBlock
 from busyer.modules.projects.models import ProjectProgress
@@ -14,7 +16,9 @@ from busyer.modules.revisits.models import ItemAttention
 REVIEW_AFTER = timedelta(days=14)
 
 
-def suggestions(session, user, enterprise=False, limit=3):
+def suggestions(
+    session: Session, user: User, enterprise: bool = False, limit: int = 3
+) -> list[Item]:
     now = utc_now()
     access = Item.owner_id == user.id
     if enterprise:
@@ -51,7 +55,7 @@ def suggestions(session, user, enterprise=False, limit=3):
     )
 
 
-def attention(session, user, item):
+def attention(session: Session, user: User, item: Item) -> ItemAttention:
     # Нужна сериализация, потому что страницу могут открыть в двух вкладках.
     from busyer.modules.planning.service import lock_busyer
 
@@ -68,13 +72,13 @@ def attention(session, user, item):
     return row
 
 
-def mark_opened(session, user, item):
+def mark_opened(session: Session, user: User, item: Item) -> None:
     row = attention(session, user, item)
     row.last_opened_at = utc_now()
     row.next_review_at = row.last_opened_at + REVIEW_AFTER
 
 
-def snooze(session, user, item, until: datetime):
+def snooze(session: Session, user: User, item: Item, until: datetime) -> None:
     until = as_utc(until)
     now = utc_now()
     if not now < until <= now + timedelta(days=366):

@@ -136,7 +136,7 @@ def download(url: str, deadline: float, limit: int, *, head_only=False) -> Docum
                     if head_only and (size >= limit or b"</head>" in b"".join(chunks).lower()):
                         break
                 return Document(
-                    b"".join(chunks),
+                    b"".join(chunks)[:limit],
                     response.headers.get_content_type(),
                     response.headers.get_content_charset() or "utf-8",
                     url,

@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
@@ -53,6 +54,7 @@ class ProjectEntry(Base):
 class ProjectProgress(Base):
     __tablename__ = "project_progress"
     __table_args__ = (
+        Index("ix_project_progress_user_item", "user_id", "item_id"),
         ForeignKeyConstraint(
             ["project_id", "item_id"],
             ["project_entries.project_id", "project_entries.item_id"],

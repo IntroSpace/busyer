@@ -149,11 +149,21 @@ def detail(
 
     mark_opened(session, user, item)
     author = session.get(User, item.owner_id)
+    project = None
+    if item.project_entry:
+        try:
+            project = get_project(
+                session, user, item.project_entry.project_id, settings.edition == "enterprise"
+            )
+        except DomainError as error:
+            if error.status_code != 404:
+                raise
     return render(
         request,
         "item_detail.html",
         item=item,
         author=author,
+        project=project,
         editable=can_edit(user, item, settings.edition == "enterprise"),
     )
 
@@ -253,7 +263,8 @@ def set_item_state(
     validate_csrf(request, data.get("csrf_token", ""))
     item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
     change_state(session, user, item, data.get("state", ""), settings.edition == "enterprise")
-    return RedirectResponse("/?notice=updated", 303)
+    target = "/revisit" if data.get("return_to") == "/revisit" else "/?notice=updated"
+    return RedirectResponse(target, 303)
 
 
 @router.get("/api/v1/items", tags=["items"], response_model=ItemList)

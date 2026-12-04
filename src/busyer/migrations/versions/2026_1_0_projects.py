@@ -46,6 +46,8 @@ def upgrade():
         ),
     )
 
+    op.create_index("ix_project_progress_user_item", "project_progress", ["user_id", "item_id"])
+
 
 def downgrade():
     op.drop_table("project_progress")

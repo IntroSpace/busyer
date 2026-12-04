@@ -9,6 +9,9 @@ from busyer.core.errors import DomainError
 from busyer.modules.projects.models import ProjectProgress
 from busyer.modules.projects.schemas import ProgressWrite, ProjectRead, ProjectWrite
 from busyer.modules.projects.service import (
+    archive_project as set_archived,
+)
+from busyer.modules.projects.service import (
     editable,
     entries,
     get_project,
@@ -131,7 +134,9 @@ def archive_project(
 ):
     validate_csrf(request, data.get("csrf_token", ""))
     project = get_project(session, user, project_id, settings.edition == "enterprise", edit=True)
-    project.archived = data.get("archived") == "true"
+    set_archived(
+        session, user, project, data.get("archived") == "true", settings.edition == "enterprise"
+    )
     return RedirectResponse("/projects", 303)
 
 
