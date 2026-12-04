@@ -2,7 +2,7 @@
 
 [Русский](README.md) · **English**
 
-**2026.0.1 — first public pre-release.**
+**2026.1.0 — projects, rediscovery, and browser capture.**
 
 A small workspace for links, notes, ideas, and tasks. Save something worth returning
 to, estimate how much time it needs, add an available time window, and decide what
@@ -36,8 +36,50 @@ Schedule time, edit, complete, or archive the item from the same page.
 
 </details>
 
-*Screenshots show Personal with sample data. Sample tasks describe personal plans,
+<details>
+<summary><strong>Projects and shared collections with individual progress</strong></summary>
+
+![Personal Busyer project with a goal and related items](docs/screenshots/project.jpg)
+
+![Enterprise collection with a member's individual progress](docs/screenshots/collection.jpg)
+
+</details>
+
+<details>
+<summary><strong>Rediscover forgotten findings</strong></summary>
+
+![Rediscovery with snoozing, scheduling, and archiving](docs/screenshots/revisit.jpg)
+
+</details>
+
+<details>
+<summary><strong>Capture pages from your browser</strong></summary>
+
+![Bookmarklet setup for capturing page URLs and selected text](docs/screenshots/browser-capture.jpg)
+
+</details>
+
+*Screenshots show Personal and Enterprise 2026.1.0 with sample data. Sample tasks describe personal plans,
 not features already implemented in the application. The interface is in Russian.*
+
+## New in 2026.1.0
+
+- **Projects:** group resources, ideas, notes, and tasks around a goal; track progress,
+  edit the description, and archive the project without deleting its items.
+- **Rediscovery:** up to three items not opened for 14 days. Opening postpones the
+  next review; snooze until a chosen date or archive what is no longer relevant.
+- **Browser capture:** drag the bookmarklet from the browser capture page to your
+  bookmarks bar. Confirm the URL, title, and selection before saving. Enterprise
+  preserves the draft across sign-in in the same tab. Manual capture: `/capture`.
+- **Link previews:** public page titles, descriptions, and covers load in the background.
+  Custom titles and notes are preserved. Covers are cached in the database and served
+  with access checks. Set `BUSYER_FETCH_METADATA=false` to disable outbound fetching.
+- **Enterprise collections:** create a shared project with your shared items. Each
+  member has individual progress and scheduling; shared item state is unaffected.
+  Administrators can also access personal company projects.
+
+An item belongs to one project by the same author. Visibility is chosen at creation.
+Shared collections accept only shared items and list them in the order added.
 
 ## Features
 
@@ -190,6 +232,10 @@ src/busyer/
 │   ├── errors.py           # application rule errors
 │   └── audit.py            # event log without item contents
 ├── modules/
+│   ├── projects/           # projects, shared collections, individual progress
+│   ├── revisits/           # rediscovery and snoozing
+│   ├── capture/            # bookmarklet and confirmation form
+│   ├── previews/           # bounded HTTP client and preview cache
 │   ├── accounts/           # users, passwords, server-side sessions
 │   ├── library/            # items, search, read and write permissions
 │   ├── planning/           # available windows, sessions, activity selection
@@ -224,11 +270,12 @@ the installed package metadata:
 uv run busyer --version
 ```
 
-The first release contains one initial migration, `2026_0_1_initial.py`, which
+Release 2026.0.1 contains one initial migration, `2026_0_1_initial.py`, which
 creates the complete Busyer schema. Prototype migration history is not included.
 Even the first release needs a reproducible database setup. Add future schema
 changes as separate migrations; do not rewrite the initial migration after
-publication.
+publication. Version 2026.1.0 adds separate migrations for projects, review dates,
+and previews while preserving existing items and schedules.
 
 Further documentation is currently in Russian:
 [architecture and extension guidelines](docs/architecture.md),
@@ -254,16 +301,29 @@ skipped when no PostgreSQL test database is configured.
 
 API documentation is available at `/docs`. Main endpoints:
 `/api/v1/items`, `/api/v1/windows`, and `/api/v1/bookings`.
+`/api/v1/projects` manages projects;
+`PUT /api/v1/projects/{project_id}/progress/{item_id}` sets individual progress.
 `/api/v1/resources` also supports saved links. In Enterprise, the API requires an
 active session; writes additionally require the session's `X-CSRF-Token` from
 the current HTML form.
 
 ## GitHub and releases
 
-Pushes to `main` and pull requests run CI. A `v2026.0.1` tag runs checks,
+Pushes to `main` and pull requests run CI. A `v2026.1.0` tag runs checks,
 publishes Personal and Enterprise images to GHCR, and prepares a draft release
 with installation bundles. The repository owner publishes the draft after review.
 No manually configured token secret is needed. See the [release guide](docs/releasing.md).
+
+## Upgrading from 2026.0.1
+
+Back up first and follow the [upgrade procedure](docs/operations.md#обновление).
+Keep the existing Compose project and volume names. Personal migrates on startup;
+Enterprise runs migrations separately before starting the new application.
+
+Preview jobs run in-process without a durable queue. If interrupted by a restart,
+use the refresh button on the item page. Fetching requires direct access to public
+sites and does not use system HTTP proxies. Some sites block bookmarklets through
+CSP; use the manual capture form in that case.
 
 ## MVP scope
 

@@ -71,6 +71,7 @@
         <select id="item-project" name="project_id"><option value="">Без проекта</option>
           {% for project in projects %}<option value="{{ project.id }}" {% if form.get('project_id', '')|string == project.id|string %}selected{% endif %}>{{ project.title }}{{ ' · общая подборка' if project.visibility == 'shared' else '' }}</option>{% endfor %}
         </select><small>Проект объединяет записи одного автора. Для общей подборки выбери общий доступ.</small>
+        {% if item and item.project_entry %}<small>Смена проекта удалит отметки прохождения этой записи в прежней подборке.</small>{% endif %}
       </div>
       <div class="form-row">
         <div class="field">

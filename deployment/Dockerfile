@@ -12,7 +12,7 @@ RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.13-slim AS runtime
 LABEL org.opencontainers.image.title="Busyer" \
-      org.opencontainers.image.version="2026.0.1" \
+      org.opencontainers.image.version="2026.1.0" \
       org.opencontainers.image.source="https://github.com/IntroSpace/busyer" \
       org.opencontainers.image.licenses="Apache-2.0"
 RUN useradd --uid 10001 --create-home busyer && mkdir /data && chown busyer:busyer /data

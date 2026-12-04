@@ -5,8 +5,8 @@
 В `deployment/Dockerfile` используется [multi-stage сборка Docker](https://docs.docker.com/build/building/multi-stage/): одна стадия установки зависимостей по `uv.lock`, общий runtime и две финальные цели: `personal` и `enterprise`.
 
 ```bash
-docker build -f deployment/Dockerfile --target personal -t busyer:2026.0.1-personal .
-docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.0.1-enterprise .
+docker build -f deployment/Dockerfile --target personal -t busyer:2026.1.0-personal .
+docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.1.0-enterprise .
 ```
 
 Каталоги редакций содержат Compose и настройки установки. Исполняемый код в образах одинаковый. Контейнер запускается от непривилегированного пользователя, с корневой файловой системой только для чтения; запись доступна в том данных Personal и временном `/tmp`.
@@ -21,6 +21,7 @@ docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.0.1-ent
 
 | Переменная | Назначение |
 |---|---|
+| `BUSYER_FETCH_METADATA` | `true` — фоновые превью публичных ссылок; `false` — без запросов к сайтам |
 | `BUSYER_EDITION` | `personal` или `enterprise` |
 | `BUSYER_DATABASE_URL` | SQLAlchemy DSN; Enterprise требует PostgreSQL |
 | `BUSYER_ALLOWED_HOSTS` | JSON-массив явных доменов; `*` запрещён |
@@ -35,6 +36,11 @@ docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.0.1-ent
 
 ## Обновление
 
+Для 2026.1.0 добавлены миграции поверх 2026.0.1. Записи, ссылки и расписание
+сохраняются. Начальная миграция не меняется. Не меняй имя Compose-проекта и томов.
+Обновление копии старой БД проверяется отдельным тестом на SQLite и PostgreSQL.
+
+
 Сначала сделай резервную копию и укажи нужный `BUSYER_VERSION` в `.env` установки.
 Затем скачай образы. Для Enterprise явно выполни миграции перед новым приложением:
 
@@ -42,7 +48,7 @@ docker build -f deployment/Dockerfile --target enterprise -t busyer:2026.0.1-ent
 docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml pull
 docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml stop app
 docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml run --rm migrate
-docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d
+docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/compose.yaml up -d --wait
 ```
 
 Для Personal останови контейнер, сделай копию SQLite, выполни `pull` и `up -d --wait`.
@@ -86,3 +92,23 @@ docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/co
 - Тесты PostgreSQL: временные схемы `test_<uuid>` в указанной тестовой БД.
 
 Не используй `down -v` для рабочей установки, если хочешь сохранить данные. Разные редакции должны иметь разные тома и разные Compose-проекты.
+
+## Превью и исходящий доступ
+
+Загрузка выполняется после сохранения в фоновой задаче процесса: отдельный worker
+не требуется. До и после сети используются разные короткие транзакции. При сбое
+или перезапуске запись сохраняется; повторить можно кнопкой «Обновить превью».
+Очередь не является долговечной, автоматических повторов после перезапуска нет.
+
+Разрешены только публичные HTTP(S)-адреса на стандартных портах. Проверяются все
+DNS-ответы и каждое перенаправление; TCP-соединение использует проверенный IP,
+HTTPS проверяет сертификат исходного имени. Системные proxy-переменные не используются.
+Ограничения: 6 секунд на превью, до 256 КиБ HTML для чтения заголовка страницы,
+384 КиБ на обложку, до двух параллельных загрузок. Поддерживаются PNG, JPEG и WebP.
+Обложки хранятся в БД и включаются в её резервную копию.
+
+Для изолированной сети установи `BUSYER_FETCH_METADATA=false` в `.env` Compose.
+В личной установке передай этот файл через `--env-file`, если запускаешь из другой
+папки. Ручные заголовки, заметки и захват ссылок продолжат работать без сети.
+Не открывай внутренние адреса для загрузчика: ограничение намеренно сохраняется
+и в Enterprise.

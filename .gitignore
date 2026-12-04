@@ -94,6 +94,8 @@ blob-report/
 # Готовые изображения в docs/screenshots/ храним в Git: их используют README.
 /screenshots/
 /artifacts/
+# Локальные профили браузера для проверки bookmarklet.
+/.browser-profile/
 docs/_build/
 dist/
 build/

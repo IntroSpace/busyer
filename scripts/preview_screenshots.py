@@ -17,6 +17,8 @@ from busyer.modules.library.schemas import ItemWrite
 from busyer.modules.library.service import change_state, write_item
 from busyer.modules.planning.schemas import WindowCreate
 from busyer.modules.planning.service import add_window, book_item
+from busyer.modules.projects.schemas import ProjectWrite
+from busyer.modules.projects.service import write_project
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +31,7 @@ def main() -> None:
     settings = Settings(
         _env_file=None,
         edition="personal",
+        fetch_metadata=False,
         database_url=f"sqlite:///{directory / 'busyer.db'}",
         host="127.0.0.1",
         port=18070,
@@ -81,11 +84,34 @@ def main() -> None:
     try:
         with Session(engine) as session, session.begin():
             user = session.get(User, settings.owner_id)
+            project = write_project(
+                session,
+                user,
+                ProjectWrite(
+                    title="Карта Python-проекта",
+                    description="Разобраться с AST и собрать первый граф зависимостей Busyer.",
+                ),
+            )
             items = []
             for index, data in enumerate(examples):
+                data.project_id = project.id
                 item = write_item(session, user, data).item
                 item.created_at = now.astimezone(UTC) - timedelta(hours=index + 1)
                 items.append(item)
+            forgotten = write_item(
+                session,
+                user,
+                ItemWrite(
+                    kind="idea",
+                    title="Личная лаборатория Docker",
+                    note=(
+                        "Собрать стенд, на котором удобно пробовать сетевые политики "
+                        "и ограничения контейнеров."
+                    ),
+                    estimated_minutes=25,
+                ),
+            ).item
+            forgotten.created_at = now.astimezone(UTC) - timedelta(days=30)
             for title, state in [
                 ("Запустить Busyer из опубликованного образа", "done"),
                 ("Разобраться с резервной копией SQLite", "done"),

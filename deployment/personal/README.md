@@ -1,4 +1,4 @@
-# Busyer Personal
+# Busyer Personal 2026.1.0
 
 Requires Docker Engine and Docker Compose. Published images target `linux/amd64`.
 
@@ -27,3 +27,30 @@ docker compose down
 The application binds to localhost. Use an authenticating proxy or VPN for remote
 access. Do not remove the data volume when upgrading. Back up your data first.
 See <https://github.com/IntroSpace/busyer> for documentation and source code.
+
+## Link previews
+
+Public page titles, descriptions, and covers load in the background. Set
+`BUSYER_FETCH_METADATA=false` in the Compose environment file to disable outbound
+fetching. Direct access to public HTTP(S) sites is required; system proxies are not
+used. Private addresses and nonstandard ports are blocked. Covers are cached in
+the database. Saving an item works even when a preview cannot be fetched.
+
+Projects and browser capture are available from the sidebar. Drag the capture
+bookmarklet to your bookmarks bar, then confirm each page in the capture form.
+Some sites block bookmarklets through CSP; use manual capture instead.
+
+## Upgrade from 2026.0.1
+
+Keep the original Compose directory/project and volume name. Back up before upgrading:
+
+```bash
+docker compose stop app
+docker cp busyer-personal-app-1:/data/busyer.db ./busyer-2026.0.1-backup.db
+docker compose pull
+docker compose up -d --wait
+```
+
+The new image runs the additive migrations at startup. Existing records and schedules
+are preserved. Never use `down -v` on the working installation. For rollback, restore
+the database backup and use the matching old image version together.

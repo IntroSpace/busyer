@@ -1,4 +1,4 @@
-# Busyer Enterprise
+# Busyer Enterprise 2026.1.0
 
 Requires Docker Engine and Docker Compose. Published images target `linux/amd64`.
 
@@ -36,3 +36,32 @@ docker compose --env-file .env down
 
 Do not remove the `busyer-enterprise_busyer_db` Docker volume when upgrading.
 See <https://github.com/IntroSpace/busyer> for deployment and backup documentation.
+
+## Link previews
+
+Public page titles, descriptions, and covers load in the background. Set
+`BUSYER_FETCH_METADATA=false` in the Compose environment file to disable outbound
+fetching. Direct access to public HTTP(S) sites is required; system proxies are not
+used. Private addresses and nonstandard ports are blocked. Covers are cached in
+the database. Saving an item works even when a preview cannot be fetched.
+
+Projects and browser capture are available from the sidebar. Drag the capture
+bookmarklet to your bookmarks bar, then confirm each page in the capture form.
+Some sites block bookmarklets through CSP; use manual capture instead.
+
+## Upgrade from 2026.0.1
+
+Keep the existing `.env`, Compose project name, and database volume. Back up first:
+
+```bash
+docker compose --env-file .env exec -T db pg_dump -U busyer -d busyer -Fc > busyer-2026.0.1-backup.dump
+docker compose --env-file .env pull
+docker compose --env-file .env stop app
+docker compose --env-file .env run --rm migrate
+docker compose --env-file .env up -d --wait
+```
+
+Make sure `BUSYER_VERSION` is `2026.1.0` if it is explicitly set in `.env`.
+New migrations preserve records and schedules. Restore the backup and use the
+matching old image for rollback. Shared projects have individual member progress;
+admins can also access personal company projects.

@@ -1,12 +1,13 @@
 name: busyer-enterprise
 x-app-image: &app-image
-  image: ${BUSYER_IMAGE:-ghcr.io/introspace/busyer}:${BUSYER_VERSION:-2026.0.1}-enterprise
+  image: ${BUSYER_IMAGE:-ghcr.io/introspace/busyer}:${BUSYER_VERSION:-2026.1.0}-enterprise
 x-app-environment: &app-environment
   BUSYER_EDITION: enterprise
   BUSYER_DATABASE_URL: postgresql+psycopg://busyer:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/busyer
   BUSYER_ALLOWED_HOSTS: ${BUSYER_ALLOWED_HOSTS:-["localhost", "127.0.0.1"]}
   BUSYER_SECURE_COOKIES: ${BUSYER_SECURE_COOKIES:-true}
   BUSYER_TIMEZONE: ${BUSYER_TIMEZONE:-Europe/Moscow}
+  BUSYER_FETCH_METADATA: ${BUSYER_FETCH_METADATA:-true}
 services:
   db:
     image: postgres:18-alpine

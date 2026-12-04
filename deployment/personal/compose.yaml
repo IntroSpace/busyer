@@ -1,13 +1,14 @@
 name: busyer-personal
 services:
   app:
-    image: ${BUSYER_IMAGE:-ghcr.io/introspace/busyer}:${BUSYER_VERSION:-2026.0.1}-personal
+    image: ${BUSYER_IMAGE:-ghcr.io/introspace/busyer}:${BUSYER_VERSION:-2026.1.0}-personal
     command: ["sh", "-c", "busyer init-db && exec busyer run"]
     environment:
       BUSYER_EDITION: personal
       BUSYER_DATABASE_URL: sqlite:////data/busyer.db
       BUSYER_ALLOWED_HOSTS: '["localhost", "127.0.0.1", "[::1]"]'
       BUSYER_TIMEZONE: ${BUSYER_TIMEZONE:-Europe/Moscow}
+      BUSYER_FETCH_METADATA: ${BUSYER_FETCH_METADATA:-true}
     ports:
       - "127.0.0.1:${BUSYER_PUBLIC_PORT:-8040}:8040"
     volumes:
