@@ -14,6 +14,10 @@ from busyer.core.config import Settings
 from busyer.core.database import create_db_engine
 from busyer.manage import upgrade_database
 from busyer.modules.accounts.models import User
+from busyer.modules.checklists.schemas import ChecklistChange
+from busyer.modules.checklists.service import change_checklist
+from busyer.modules.focus.schemas import WorkNoteWrite
+from busyer.modules.focus.service import save_note
 from busyer.modules.library.schemas import ItemWrite
 from busyer.modules.library.service import change_state, write_item
 from busyer.modules.planning.schemas import WindowCreate
@@ -70,8 +74,11 @@ def main() -> None:
         ),
         ItemWrite(
             kind="idea",
-            title="Что успеть, если появилось 15 минут?",
-            note="Показывать короткие занятия из библиотеки, которые помещаются в свободное время.",
+            title="15 минут на маленький эксперимент",
+            note=(
+                "Проверить одну гипотезу и записать результат, "
+                "пока появилась свободная четверть часа."
+            ),
             estimated_minutes=15,
         ),
         ItemWrite(
@@ -102,6 +109,7 @@ def main() -> None:
                 item = write_item(session, user, data).item
                 item.created_at = now.astimezone(UTC) - timedelta(hours=index + 1)
                 items.append(item)
+            source = items[0]
             if args.site_screenshot:
                 image = args.site_screenshot.read_bytes()
                 if not image.startswith(b"\xff\xd8") or len(image) > 384 * 1024:
@@ -121,6 +129,60 @@ def main() -> None:
                 article.resource.screenshot_image = image
                 article.resource.screenshot_created_at = now.astimezone(UTC)
                 article.resource.screenshot_checked_at = now.astimezone(UTC)
+                source = article
+            task = write_item(
+                session,
+                user,
+                ItemWrite(
+                    kind="task",
+                    title="Пересказать техническую статью на английском",
+                    note=(
+                        "Выбрать один раздел документации Python и объяснить его своими словами. "
+                        "Исходная статья — в связанной записи."
+                    ),
+                    estimated_minutes=25,
+                    source_item_id=source.id,
+                ),
+            ).item
+            for version, title in enumerate(
+                [
+                    "Прочитать раздел про очереди",
+                    "Объяснить пример своими словами",
+                    "Записать вывод и следующий эксперимент",
+                ]
+            ):
+                checklist = change_checklist(
+                    session,
+                    user,
+                    task.id,
+                    ChecklistChange(operation="add", expected_version=version, title=title),
+                )
+            change_checklist(
+                session,
+                user,
+                task.id,
+                ChecklistChange(
+                    operation="toggle",
+                    expected_version=3,
+                    entry_id=checklist.entries[1]["id"],
+                    done=True,
+                ),
+            )
+            save_note(
+                session,
+                user,
+                task.id,
+                WorkNoteWrite(
+                    expected_version=0,
+                    body=(
+                        "Разобрал пример с очередью. Хочу проверить, "
+                        "как меняется поведение при ограничении размера."
+                    ),
+                    next_step="Сравнить очереди с разным maxsize",
+                    next_step_minutes=15,
+                    position="Документация: раздел «Очереди», пример 3",
+                ),
+            )
             forgotten = write_item(
                 session,
                 user,
