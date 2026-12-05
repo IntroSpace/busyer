@@ -6,7 +6,7 @@ const {test} = require('node:test');
 const {runInNewContext} = require('node:vm');
 const source = readFileSync(resolve(__dirname, '../../src/busyer/web/static/app.js'), 'utf8');
 
-function workspace({panelOpen = false, editor = false, modal = false, newShortcut = true, standaloneEditor = false} = {}) {
+function workspace({panelOpen = false, editor = false, modal = false, newShortcut = true, standaloneEditor = false, canLeaveNotes = true} = {}) {
   const listeners = new Map();
   const attributes = new Set();
   const actions = [];
@@ -28,9 +28,10 @@ function workspace({panelOpen = false, editor = false, modal = false, newShortcu
       if (selector === '[data-new]' && newShortcut) return {click: () => actions.push('create')};
       return null;
     },
+    dispatchEvent: () => canLeaveNotes,
     addEventListener: (type, callback) => listeners.set(type, callback),
   };
-  runInNewContext(source, {document, window: {addEventListener() {}}, setTimeout, clearTimeout});
+  runInNewContext(source, {document, window: {addEventListener() {}}, setTimeout, clearTimeout, Event});
   return {
     actions, attributes,
     press(options = {}, {editing = false, form = false, record = false} = {}) {
@@ -139,4 +140,18 @@ test('Escape never leaves the standalone editor through a modal or composition',
   const composing = workspace({standaloneEditor: true});
   composing.press({key: 'Escape', code: 'Escape', isComposing: true});
   assert.deepEqual(composing.actions, []);
+});
+
+
+test('creation keeps the panel when unsaved notes reject leaving', () => {
+  const page = workspace({panelOpen: true, canLeaveNotes: false});
+  page.press();
+  assert.deepEqual(page.actions, []);
+});
+
+
+test('arrows from a personal note form keep its visible focus', () => {
+  const page = workspace({panelOpen: true});
+  page.press({key: 'ArrowDown', code: 'ArrowDown'}, {form: true});
+  assert.equal(page.attributes.size, 0);
 });

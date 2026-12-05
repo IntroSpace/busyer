@@ -1,0 +1,30 @@
+"""Данные личной рабочей области для страницы занятия и панели записи."""
+
+from busyer.core.time import as_utc, utc_now
+from busyer.modules.focus import service
+from busyer.modules.library.relations import related_items
+from busyer.modules.planning.models import TimeBlock
+
+
+def focus_context(session, user, item, enterprise):
+    note = service.work_note(session, user, item.id)
+    active = service.current_session(session, user)
+    source, _ = related_items(session, user, item, enterprise)
+    block = session.get(TimeBlock, active.booking_id) if active and active.booking_id else None
+    return {
+        "item": item,
+        "work_note": note,
+        "source_item": source,
+        "work_history": service.history(session, user, item.id),
+        "focus_session": active if active and active.item_id == item.id else None,
+        "other_session": active if active and active.item_id != item.id else None,
+        "linked_booking": block if block and block.state == "planned" else None,
+        "can_complete_booking": bool(
+            block and block.state == "planned" and as_utc(block.starts_at) <= utc_now()
+        ),
+        "work_form": {
+            "body": note.body if note else "",
+            "next_step": note.next_step if note else "",
+            "expected_version": note.version if note else 0,
+        },
+    }

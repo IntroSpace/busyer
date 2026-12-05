@@ -101,6 +101,7 @@
                       {% endif %}
                     </div>
                     <div class="block-actions">
+                      {% if block.state != "done" and readable(block.item) %}<a class="icon-button" href="/focus/{{ block.item_id }}?booking_id={{ block.id }}" title="Открыть режим занятия" aria-label="Заняться: {{ block.item.title }}">{{ icon('sun', 18) }}</a>{% endif %}
                       {% if block.state != "done" %}
                         <form action="/plan/blocks/{{ block.id }}/complete" method="post">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

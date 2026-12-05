@@ -1,0 +1,30 @@
+<form class="work-notes" method="post" action="/items/{{ item.id }}/work-note"
+      data-work-form data-work-key="{{ item.id }}"{% if error %} data-work-error{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="expected_version" value="{{ work_form.get('expected_version', 0) }}">
+  <input type="hidden" name="return_to" value="{{ 'focus' if active_page == 'focus' else 'item' }}">
+  <div class="field">
+    <label for="work-body-{{ item.id }}">Что делал и что получилось</label>
+    <textarea id="work-body-{{ item.id }}" name="body" rows="{{ 4 if active_page == 'focus' else 3 }}" maxlength="20000" placeholder="Наблюдения, команды, выводы — всё, что пригодится потом.">{{ work_form.get('body', '') }}</textarea>
+  </div>
+  <div class="field">
+    <label for="work-next-{{ item.id }}">На чём остановился · следующий шаг</label>
+    <textarea id="work-next-{{ item.id }}" name="next_step" rows="2" maxlength="2000" placeholder="С чего начнёшь в следующий раз? Можно добавить таймкод или номер страницы.">{{ work_form.get('next_step', '') }}</textarea>
+  </div>
+  <div class="work-draft" data-work-draft hidden>
+    <span data-work-draft-message></span>
+    <button class="text-button" type="button" data-work-restore hidden>Восстановить</button>
+    <button class="text-button" type="button" data-work-discard hidden>Удалить черновик</button>
+  </div>
+  <div class="work-save-row">
+    <button class="button button-secondary" type="submit">Сохранить заметки</button>
+    <small data-work-status role="status">{{ 'Сохранено' if saved|default(false) else 'Только для тебя' }}</small>
+  </div>
+  {% if active_page == 'focus' and focus_session %}
+    <div class="focus-finish">
+      {% if linked_booking %}<label class="focus-booking-check" data-booking-completion data-booking-start="{{ linked_booking.starts_at|utc_iso }}"{% if not can_complete_booking %} hidden{% endif %}><input type="checkbox"{% if can_complete_booking %} name="complete_booking"{% endif %} data-booking-field value="yes" checked> Также завершить занятие в плане дня</label>{% endif %}
+      <button class="button" type="submit" formaction="/focus/sessions/{{ focus_session.id }}/finish" data-finish-focus>Сохранить и закончить занятие</button>
+      <small>Запись останется в работе. Её можно завершить отдельно.</small>
+    </div>
+  {% endif %}
+</form>

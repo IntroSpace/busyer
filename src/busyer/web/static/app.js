@@ -37,7 +37,7 @@ document.addEventListener('keydown', event => {
   const panel = document.querySelector('#item-panel[open]');
   const editor = panel?.querySelector('[data-item-form]');
   const blockingDialog = document.querySelector('dialog[open]:not(#item-panel)');
-  const navigating = !editor && !blockingDialog && (panel || event.target.closest('a[data-item-preview]'));
+  const navigating = !editor && !blockingDialog && !event.target.closest('form') && (panel || event.target.closest('a[data-item-preview]'));
   if (navigating && !event.shiftKey && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
     shortcutNavigation.setAttribute('data-shortcut-navigation', '');
   }
@@ -46,6 +46,7 @@ document.addEventListener('keydown', event => {
     const link = document.querySelector('[data-new]');
     if (link) {
       event.preventDefault();
+      if (panel && !document.dispatchEvent(new Event('busyer:before-panel-change', {cancelable: true}))) return;
       shortcutNavigation.setAttribute('data-shortcut-navigation', '');
       // На узком экране шапка за модальной панелью inert: сначала закрываем просмотр.
       panel?.close();

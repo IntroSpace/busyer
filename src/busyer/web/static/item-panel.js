@@ -47,10 +47,12 @@ if (panel) {
     updateNavigation();
   }
   function closePanel() {
+    if (!document.dispatchEvent(new Event('busyer:before-panel-change', {cancelable: true}))) return;
     pendingRequest?.abort();
     if (panel.open) panel.close();
   }
   async function loadRecord(url, {focus = false, edit = false} = {}) {
+    if (!document.dispatchEvent(new Event('busyer:before-panel-change', {cancelable: true}))) return;
     pendingRequest?.abort();
     const controller = new AbortController();
     pendingRequest = controller;
@@ -128,7 +130,7 @@ if (panel) {
       else closePanel();
       return;
     }
-    if ((panel.open && panel.querySelector('[data-item-form]')) || editing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if ((panel.open && panel.querySelector('[data-item-form]')) || event.target.closest('[data-work-form]') || editing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
     if (!panel.open) {
       const focusedLink = event.target.closest('a[data-item-preview]');
@@ -155,7 +157,7 @@ if (panel) {
   panel.addEventListener('submit', async event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') return;
-    if (form.action.endsWith('/state') || form.matches('[data-preview-refresh]')) return;
+    if (form.action.endsWith('/state') || form.matches('[data-preview-refresh], [data-work-form]')) return;
     event.preventDefault();
     const recordUrl = selectedUrl;
     const editor = form.matches('[data-item-form]');

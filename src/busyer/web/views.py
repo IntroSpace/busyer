@@ -35,7 +35,12 @@ def plural_ru(count: int, one: str, few: str, many: str) -> str:
     return many
 
 
-templates.env.filters.update(local_date=format_date, local_time=local_time, plural_ru=plural_ru)
+templates.env.filters.update(
+    local_date=format_date,
+    local_time=local_time,
+    plural_ru=plural_ru,
+    utc_iso=lambda value: as_utc(value).isoformat(),
+)
 templates.env.globals.update(
     app_version=__version__,
     audit_labels={
@@ -54,6 +59,8 @@ templates.env.globals.update(
         "block.created": "Запланировано занятие",
         "block.complete": "Завершено занятие",
         "block.cancel": "Отменено занятие",
+        "focus.started": "Начато личное занятие",
+        "focus.finished": "Закончено личное занятие",
         "project.saved": "Сохранён проект",
         "project.progress": "Изменён личный прогресс",
         "project.archived": "Проект отправлен в архив",

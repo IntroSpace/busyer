@@ -11,6 +11,9 @@
     <link rel="stylesheet"
           href="{{ url_for('static', path='styles.css') }}?v={{ asset_version('styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v={{ asset_version('workspace.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='focus.css') }}?v={{ asset_version('focus.css') }}">
+    <script type="module" src="{{ url_for('static', path='work-notes.js') }}?v={{ asset_version('work-notes.js') }}"></script>
+    {% if focus_mode|default(false) %}<script src="{{ url_for('static', path='focus.js') }}?v={{ asset_version('focus.js') }}" defer></script>{% endif %}
     <script src="{{ url_for('static', path='app.js') }}?v={{ asset_version('app.js') }}" defer>
     </script>
     <script src="{{ url_for('static', path='capture.js') }}?v={{ asset_version('capture.js') }}" defer></script>
@@ -20,9 +23,11 @@
     <script type="module" src="{{ url_for('static', path='preview-status.js') }}?v={{ asset_version('preview-status.js') }}"></script>
     <script src="{{ url_for('static', path='image-preview.js') }}?v={{ asset_version('image-preview.js') }}" defer></script>
   </head>
-  <body{% if user %} data-draft-owner="{{ settings.edition }}:{{ user.id }}"{% endif %}>
+  <body{% if focus_mode|default(false) %} class="focus-mode"{% endif %}{% if user %} data-draft-owner="{{ settings.edition }}:{{ user.id }}"{% endif %}>
     <a class="skip-link" href="#content">Перейти к содержимому</a>
-    {% if user %}
+    {% if user and focus_mode|default(false) %}
+      {% block focus_content %}{% endblock %}
+    {% elif user %}
       <div class="app-shell">
         <aside class="sidebar" aria-label="Навигация">
           <a class="brand" href="/" aria-label="Busyer — главная">

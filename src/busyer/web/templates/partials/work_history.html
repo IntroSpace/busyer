@@ -1,0 +1,11 @@
+{% if work_history %}
+<details class="work-history">
+  <summary>Прошлые занятия · {{ work_history|length }}{{ '+' if work_history|length == 10 else '' }}</summary>
+  {% for entry in work_history %}<article>
+    <small>{{ entry.started_at|local_date(timezone) }}</small>
+    {% if entry.body %}<p class="note-content">{{ entry.body }}</p>{% endif %}
+    {% if entry.next_step %}<p class="note-content"><strong>Следующий шаг:</strong> {{ entry.next_step }}</p>{% endif %}
+    {% if not entry.body and not entry.next_step %}<p class="muted">Без заметок</p>{% endif %}
+  </article>{% endfor %}
+</details>
+{% endif %}

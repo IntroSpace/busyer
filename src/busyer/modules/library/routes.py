@@ -179,6 +179,9 @@ def detail(
     from busyer.modules.library.relations import related_items
 
     source, related_tasks = related_items(session, user, item, settings.edition == "enterprise")
+    from busyer.modules.focus.views import focus_context
+
+    work = focus_context(session, user, item, settings.edition == "enterprise")
     is_panel = request.url.path.endswith("/panel")
     response = render(
         request,
@@ -187,6 +190,9 @@ def detail(
         author=author,
         source_item=source,
         related_tasks=related_tasks,
+        work_note=work["work_note"],
+        work_form=work["work_form"],
+        work_history=work["work_history"],
         project=project,
         editable=can_edit(user, item, settings.edition == "enterprise"),
     )
