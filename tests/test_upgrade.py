@@ -16,7 +16,9 @@ from busyer.manage import upgrade_database
 from busyer.models import Item, ItemAttention, TimeBlock, WorkspaceFeatures
 
 
-@pytest.mark.parametrize("revision", ["2026_0_1", "2026_1_1_archive_undo"])
+@pytest.mark.parametrize(
+    "revision", ["2026_0_1", "2026_1_0_previews", "2026_1_1_archive_undo"]
+)
 def test_upgrade_preserves_published_data(settings, revision):
     config = Config()
     config.set_main_option("script_location", str(Path(busyer.__file__).parent / "migrations"))

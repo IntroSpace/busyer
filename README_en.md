@@ -2,241 +2,116 @@
 
 [Русский](README.md) · **English**
 
-**2026.1.1 — compact lists, a practical item panel, and website screenshots.**
+**2026.2.0 — save what matters, find time, and focus on one thing.**
 
-A small workspace for links, notes, ideas, and tasks. Save something worth returning
-to, estimate how much time it needs, add an available time window, and decide what
-to work on.
+Busyer is a self-hosted workspace for links, notes, ideas, and tasks. Save materials
+with context, group them into projects, and return when you have time.
+It is a web application; the interface is currently in Russian.
 
-Busyer is a web application. The interface is currently in Russian. It needs no
-separate frontend build or cloud service accounts. Data stays in your installation;
-fetching previews requires access to public websites.
+![Busyer 2026.2.0 library](docs/screenshots/library.jpg)
 
-![Busyer Personal library with saved resources and tasks, search, priorities, and time estimates](docs/screenshots/library.jpg)
+## What you can do
 
-**Save → set aside time → come back and act.** Save a Python documentation page
-with a note about why it matters, then schedule 25 minutes for a small experiment.
+- **Save and find:** links with website screenshots, notes, ideas, and tasks;
+  search, filters, priorities, due dates, archiving, and browser capture via bookmarklet.
+- **Make time:** add available windows, schedule manually or select activities
+  automatically. Available time suggests up to three items by duration and activity.
+- **Move large tasks forward:** create a task from a material, add a checklist,
+  and give your next small action its own duration. A ten-minute step can be offered
+  even when the whole task takes two hours.
+- **Keep your place:** personal work notes, a next step, and a simple text position
+  such as a timestamp, page, lesson, or reminder.
+- **Focus on one thing:** a gently shaded view with context, notes, an optional timer,
+  and session history. Finishing a session does not complete the task.
+- **Build projects:** personal projects and shared Enterprise collections with individual
+  progress; rediscovery brings older saved items back to your attention.
+- **Make it yours:** System / Light / Dark, menu order, landing page, density,
+  visible fields, new-item defaults, rediscovery, focus view, and keyboard shortcuts.
+  Live previews show the result before saving where useful.
+- **Use the keyboard:** Ctrl/Cmd+K finds items, projects, and actions; Up/Down switches
+  items in the panel, and N/Т adds an item. Creation and item navigation can be reassigned.
 
-<details>
-<summary><strong>Day plan: available windows and activities</strong></summary>
+Only the application and database are required. No separate frontend build or
+cloud accounts are needed. Selection is deterministic, without AI; outbound
+requests are only needed for website previews and can be disabled.
 
-An evening window gives you 90 minutes: 25 for reading and 45 for a personal task.
-Fill the remaining time manually or use automatic activity selection.
-
-![Busyer day plan with scheduled activities, remaining time, and automatic selection](docs/screenshots/day-plan.jpg)
-
-</details>
-
-<details>
-<summary><strong>Item details: context and a next step</strong></summary>
-
-Keep the link, the reason to revisit it, and the result you want together.
-Schedule time, edit, complete, or archive the item from the same page.
-
-![Busyer item details with a saved link, context, estimated duration, and actions](docs/screenshots/item-details.jpg)
-
-![Editing an item directly in the Busyer panel](docs/screenshots/panel-editor.jpg)
-
-![Website screenshot positioned near its heading with space above it](docs/screenshots/site-preview.jpg)
-
-</details>
+## Screenshots
 
 <details>
-<summary><strong>Projects and shared collections with individual progress</strong></summary>
+<summary><strong>Materials, task steps, and quick search</strong></summary>
 
-![Personal Busyer project with a goal and related items](docs/screenshots/project.jpg)
+![Material in the library panel](docs/screenshots/item-details.jpg)
 
-![Enterprise collection with a member's individual progress](docs/screenshots/collection.jpg)
+![Editing without leaving the list](docs/screenshots/panel-editor.jpg)
 
-</details>
-
-<details>
-<summary><strong>Rediscover forgotten findings</strong></summary>
-
-![Rediscovery with snoozing, scheduling, and archiving](docs/screenshots/revisit.jpg)
-
-</details>
-
-<details>
-<summary><strong>Capture pages from your browser</strong></summary>
-
-![Bookmarklet setup for capturing page URLs and selected text](docs/screenshots/browser-capture.jpg)
-
-</details>
-
-*The screenshots above show Personal and Enterprise 2026.1.1 with sample data. Sample tasks describe personal plans,
-not features already implemented in the application. The interface is in Russian.*
-
-## On the current branch · unreleased
-
-Use a [source build](#build-docker-images-from-source) to try these features.
-Published 2026.1.1 images do not contain them yet.
-
-- **Task checklists:** a compact progress summary with editable steps and completion marks.
-- **Small next actions:** estimate a private next step so a large task can fit a short
-  “Have time” session; the calendar reserves the step’s duration.
-- **Personal position marker:** keep a timestamp, page or lesson as a short private note.
-- **Ctrl/Cmd+K:** search accessible items, projects and actions using the keyboard.
-  [Usage guide, in Russian](docs/task-tools.md).
-- **Material → task:** create a practical task from a link, note, or idea. The task
-  keeps a link to its source; the material lists related tasks you can access.
-  Links never grant access to another person's private items.
-- **Resume where you stopped:** personal work notes and a next step are available
-  in the item panel and focus view. Colleagues and administrators cannot read them
-  through the interface. Save explicitly or with Ctrl/Cmd+Enter; version checks prevent
-  a second tab from overwriting newer notes.
-- **Some time available:** choose 10–480 minutes and reading, practice, or organizing.
-  Up to three suitable items are suggested. Activity defaults follow the item type
-  and can be overridden in item settings. Starting uses an available window or creates
-  a new one, checking overlaps and rounding the start to the next minute.
-- **Focus view:** a gently shaded page in your chosen theme with one item, its source, context, and work notes.
-  The optional timer starts hidden. One session can be active per user; leaving the page
-  does not finish it. Finishing saves a note snapshot without completing the item.
-  A linked calendar activity that has started can optionally be completed as well.
-- **Appearance:** open Settings at the bottom of the menu and choose System, Light, or Dark
-  (the interface labels are in Russian). System is the default and follows device changes.
-  A manual choice applies immediately, stays in this browser, and updates other open tabs.
-  It is a device preference rather than an account setting; if storage is blocked,
-  the choice lasts until the page reloads.
-
-- **Make it yours:** customize menu visibility and order, the landing page, list density
-  and fields, new-item defaults, revisit intervals, focus view, and keyboard shortcuts.
-  Live previews show the result before saving. Personal choices are stored in the database;
-  preview fetching and revisits are installation-wide features controlled by the Personal
-  owner or an Enterprise administrator. [Settings guide (Russian)](docs/preferences.md).
-
-Work-note drafts stay in this browser for up to 7 days, separately by user, item,
-and tab; Enterprise sign-out clears them. Saved notes and session history live in
-the database. Additive migrations follow 2026.1.1; back up before updating.
-
-<details>
-<summary><strong>Available time and focus view</strong></summary>
-
-![Choose an activity for the time available](docs/screenshots/available-time.jpg)
-
-![A quiet focus view with work notes and a next step](docs/screenshots/focus-mode.jpg)
-
-</details>
-
-<details>
-<summary><strong>Dark theme and workspace settings</strong></summary>
-
-![Library and item panel in the dark theme](docs/screenshots/library-dark.jpg)
-
-![Theme, density, and a live record preview](docs/screenshots/settings-dark.jpg)
-
-![Menu order and navigation preview](docs/screenshots/settings-navigation.jpg)
-
-![Focus view preferences and preview](docs/screenshots/settings-focus.jpg)
-
-</details>
-
-<details>
-<summary><strong>Task steps, personal position and quick search · current branch</strong></summary>
-
-![Task checklist and personal position](docs/screenshots/task-checklist.jpg)
+![Checklist, personal position, and next step](docs/screenshots/task-checklist.jpg)
 
 ![Find items and projects with Ctrl/Cmd+K](docs/screenshots/command-palette.jpg)
 
-![A small next action offered for available time](docs/screenshots/next-action.jpg)
+</details>
+
+<details>
+<summary><strong>Planning and quiet work</strong></summary>
+
+![Day plan with available windows](docs/screenshots/day-plan.jpg)
+
+![Select an activity for available time](docs/screenshots/available-time.jpg)
+
+![A small next action from a larger task](docs/screenshots/next-action.jpg)
+
+![Gently shaded focus view](docs/screenshots/focus-mode.jpg)
 
 </details>
 
-## New in 2026.1.1
+<details>
+<summary><strong>Themes and settings with live previews</strong></summary>
 
-Use a source build to try changes before the container images are published.
+![Library in the dark theme](docs/screenshots/library-dark.jpg)
 
-- Compact rows in the library and projects. Click a title to open its context,
-  page screenshot, and actions in a panel; close it to restore the full list.
-- The panel becomes a modal on narrow screens. Regular item links still work
-  without JavaScript.
-- Additional item settings, project creation, and new time windows open on demand.
-- Website screenshots replace page descriptions in the list. The renderer aims for
-  96 px above the heading, adjusted for sticky navigation, where the page layout
-  and scroll range allow it. Images are
-  stored in the database and appear after background processing. Styles load concurrently;
-  incomplete styling does not replace the previous screenshot. After updating Busyer,
-  use the refresh button below a preview to regenerate an older screenshot.
-- Click a screenshot to enlarge it inside Busyer. Close it with the close button,
-  a backdrop click, or Escape; the item panel and list position stay in place.
+![Appearance and a live row preview](docs/screenshots/settings-dark.jpg)
 
-- Edit items directly in the panel. Validation keeps your input; a version check prevents
-  overwriting a more recent edit.
-- Previous/next buttons and ArrowUp/ArrowDown navigate the current result page. Arrow keys
-  retain their normal behavior in input fields. N also works on the Russian layout (Т).
-  Shortcuts do not add a focus outline; Tab navigation keeps its visible focus. N / Т
-  also works while viewing an item, and is disabled in editors, capture forms, account
-  and administration pages, and over help or screenshot dialogs. Escape leaves editing
-  for the same item's view; another press closes the panel. Local drafts keep unsaved input.
-- Drag the panel's left edge to resize it. Double-click to reset; a focused divider supports
-  Left/Right, Home, and End. The browser remembers the width.
-- An Undo button stays available for 15 seconds after archiving. It restores the previous
-  state and bookings together, provided the released schedule has not changed.
-- Screenshot dates, retry, and error details live in one quiet line below the image.
-- Unsaved item forms offer to restore a local draft when browser storage is available,
-  kept for up to 7 days per user and item.
-  Saving or signing out of Enterprise clears it. Drafts stay on this browser and device.
+![Menu order and landing page](docs/screenshots/settings-navigation.jpg)
 
-Source installation with screenshot support:
+![Focus view preferences](docs/screenshots/settings-focus.jpg)
 
-```bash
-uv sync --locked --extra screenshots
-uv run --extra screenshots playwright install chromium --only-shell
-```
+</details>
 
-Minimal Linux systems may also need
-`uv run --extra screenshots playwright install-deps chromium`.
-Run the application with `uv run --extra screenshots busyer run --reload`
-and your database configuration. Set `BUSYER_CAPTURE_SCREENSHOTS=false` to keep
-metadata fetching without Chromium, or `BUSYER_FETCH_METADATA=false` to disable
-all outgoing preview requests. Source-built Docker images include Chromium.
-See [operations](docs/operations.md) for limits and troubleshooting.
+<details>
+<summary><strong>Projects, rediscovery, and browser capture</strong></summary>
 
-## New in 2026.1.0
+![Personal project](docs/screenshots/project.jpg)
 
-- **Projects:** group resources, ideas, notes, and tasks around a goal; track progress,
-  edit the description, and archive the project without deleting its items.
-- **Rediscovery:** up to three items not opened for 14 days. Opening postpones the
-  next review; snooze until a chosen date or archive what is no longer relevant.
-- **Browser capture:** drag the bookmarklet from the browser capture page to your
-  bookmarks bar. Confirm the URL, title, and selection before saving. Enterprise
-  preserves the draft across sign-in in the same tab. Manual capture: `/capture`.
-- **Link previews:** public page titles, descriptions, and covers load in the background.
-  Custom titles and notes are preserved. Covers are cached in the database and served
-  with access checks. Set `BUSYER_FETCH_METADATA=false` to disable outbound fetching.
-- **Enterprise collections:** create a shared project with your shared items. Each
-  member has individual progress and scheduling; shared item state is unaffected.
-  Administrators can also access personal company projects.
+![Enterprise collection with individual progress](docs/screenshots/collection.jpg)
 
-An item can belong to one project by the same author. Project visibility is chosen
-at creation and cannot be changed. Item visibility can be edited in Enterprise;
-remove an item from its shared collection before making it personal.
-Shared collections accept only shared items and list them in the order added.
+![Rediscover saved items](docs/screenshots/revisit.jpg)
 
-## Features
+![Bookmarklet setup](docs/screenshots/browser-capture.jpg)
 
-- Four item types: links, notes, ideas, and tasks.
-- Create, view, edit, complete, archive, and restore items.
-- Search titles and text; filter by type and state; browse paginated results.
-- Estimated duration, priority, and optional task due date.
-- Available time windows with manual scheduling and automatic activity selection.
-- Checks for overlaps, item access, available time, and duplicate bookings.
-- Completed session history. Completing a session and completing an item are separate actions.
-- Duplicate link detection that preserves the original context.
-- Two editions sharing the same application code: **Personal** and **Enterprise**.
+</details>
+
+All interface screenshots show **2026.2.0** with sample data. Sample tasks describe
+personal plans rather than features promised by Busyer.
+
+[2026.2.0 release notes](docs/releases/2026.2.0.md#english) ·
+[Steps, positions, and quick search (Russian)](docs/task-tools.md) ·
+[Settings guide (Russian)](docs/preferences.md) · [Changelog (Russian)](CHANGELOG.md)
+
+## Personal and Enterprise
 
 | | Personal | Enterprise |
 |---|---|---|
 | Intended use | One person | One company on its own infrastructure |
-| Login and profiles | None | Separate accounts with usernames and passwords |
-| Items and schedule | A single personal workspace | Personal items, a shared library, and an individual schedule for each user |
-| Administration | None | Members, roles, account deactivation, password resets, and item curation |
-| Audit log | Stored in the database | Recent events visible in the administration interface |
+| Login | No accounts | Separate accounts with usernames and passwords |
+| Items and schedule | One personal workspace | Personal items, a shared library, individual schedules |
+| Administration | None | Members, roles, deactivation, password resets, item curation |
+| Audit log | Stored in the database | Recent events visible in administration |
 | Default Docker database | SQLite in a dedicated volume | PostgreSQL in a dedicated volume |
 
-**In Enterprise, a personal item is accessible to its author and company administrators.**
-Regular members cannot read other members' personal items. Shared items can be
-modified by their author or an administrator. The interface also explains this policy.
+**Personal Enterprise items are accessible to their author and company administrators.**
+Members cannot read colleagues' personal items. Shared items and their checklists
+can be changed by the author or an administrator. **Work notes, next actions, and
+positions are private:** colleagues and administrators cannot read them through
+the interface. Operators with direct database or backup access can read stored data.
 
 ## Run Personal with Docker
 
@@ -371,6 +246,8 @@ src/busyer/
 │   ├── previews/           # bounded HTTP client and preview cache
 │   ├── accounts/           # users, passwords, server-side sessions
 │   ├── library/            # items, search, read and write permissions
+│   ├── checklists/         # task steps, shared progress, version checks
+│   ├── preferences/        # personal preferences and installation feature policies
 │   ├── focus/              # personal sessions, work notes, and quick start
 │   ├── planning/           # available windows, sessions, activity selection
 │   └── administration/     # user administration and audit views
@@ -411,6 +288,8 @@ changes as separate migrations; do not rewrite the initial migration after
 publication. Version 2026.1.0 adds separate migrations for projects, review dates,
 and previews while preserving existing items and schedules.
 Version 2026.1.1 adds separate website screenshot and archive undo migrations.
+Version 2026.2.0 adds material links, private notes and sessions, preferences,
+checklists, small actions, and positions. The schema head is `focus_goal_duration`.
 
 Further documentation is currently in Russian:
 [architecture and extension guidelines](docs/architecture.md),
@@ -451,6 +330,7 @@ skipped when no PostgreSQL test database is configured.
 
 API documentation is available at `/docs`. Main endpoints:
 `/api/v1/items`, `/api/v1/windows`, and `/api/v1/bookings`.
+`/api/v1/commands` searches items, projects, and actions;
 `/api/v1/projects` manages projects;
 `PUT /api/v1/projects/{project_id}/progress/{item_id}` sets individual progress.
 `/api/v1/resources` also supports saved links. In Enterprise, the API requires an
@@ -459,12 +339,12 @@ the current HTML form.
 
 ## GitHub and releases
 
-Pushes to `main` and pull requests run CI. A `v2026.1.1` tag runs checks,
+Pushes to `main` and pull requests run CI. A `v2026.2.0` tag runs checks,
 publishes Personal and Enterprise images to GHCR, and prepares a draft release
 with installation bundles. The repository owner publishes the draft after review.
 No manually configured token secret is needed. See the [release guide](docs/releasing.md).
 
-## Upgrading from 2026.0.1 and 2026.1.0
+## Upgrading from previous releases
 
 Back up first and follow the [upgrade procedure](docs/operations.md#обновление).
 Keep the existing Compose project and volume names. Personal migrates on startup;

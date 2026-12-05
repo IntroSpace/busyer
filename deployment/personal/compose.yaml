@@ -1,7 +1,7 @@
 name: busyer-personal
 services:
   app:
-    image: ${BUSYER_IMAGE:-ghcr.io/introspace/busyer}:${BUSYER_VERSION:-2026.1.1}-personal
+    image: ${BUSYER_IMAGE:-ghcr.io/introspace/busyer}:${BUSYER_VERSION:-2026.2.0}-personal
     command: ["sh", "-c", "busyer init-db && exec busyer run"]
     environment:
       BUSYER_EDITION: personal

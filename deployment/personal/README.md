@@ -1,4 +1,4 @@
-# Busyer Personal 2026.1.1
+# Busyer Personal 2026.2.0
 
 Requires Docker Engine and Docker Compose. Published images target `linux/amd64`.
 
@@ -43,11 +43,11 @@ Some sites block bookmarklets through CSP; use manual capture instead.
 ## Upgrade from an earlier release
 
 Keep the original Compose directory/project and volume name. If `BUSYER_VERSION`
-is explicitly set in `.env`, update it to `2026.1.1` before pulling. Back up before upgrading:
+is explicitly set in `.env`, update it to `2026.2.0` before pulling. Back up before upgrading:
 
 ```bash
 docker compose stop app
-docker cp busyer-personal-app-1:/data/busyer.db ./busyer-before-2026.1.1.db
+docker cp busyer-personal-app-1:/data/busyer.db ./busyer-before-2026.2.0.db
 docker compose pull
 docker compose up -d --wait
 ```
@@ -59,7 +59,7 @@ the database backup and use the matching old image version together.
 
 ## Website screenshots
 
-The 2026.1.1 images include Chromium. The application stores a page screenshot
+The 2026.2.0 images include Chromium. The application stores a page screenshot
 near its heading, with space above it, and shows it in the item panel. Existing
 links can be refreshed from the item details. Set `BUSYER_CAPTURE_SCREENSHOTS=false`
 to keep only metadata previews; `BUSYER_FETCH_METADATA=false` disables both.

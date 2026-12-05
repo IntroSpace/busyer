@@ -1,4 +1,4 @@
-# Busyer Enterprise 2026.1.1
+# Busyer Enterprise 2026.2.0
 
 Requires Docker Engine and Docker Compose. Published images target `linux/amd64`.
 
@@ -52,12 +52,12 @@ Some sites block bookmarklets through CSP; use manual capture instead.
 ## Upgrade from an earlier release
 
 Keep the existing `.env`, Compose project name, and database volume. Set
-`BUSYER_VERSION=2026.1.1` in `.env` before pulling if it is explicitly configured.
+`BUSYER_VERSION=2026.2.0` in `.env` before pulling if it is explicitly configured.
 Stop writes before taking the upgrade backup:
 
 ```bash
 docker compose --env-file .env stop app
-docker compose --env-file .env exec -T db pg_dump -U busyer -d busyer -Fc > busyer-before-2026.1.1.dump
+docker compose --env-file .env exec -T db pg_dump -U busyer -d busyer -Fc > busyer-before-2026.2.0.dump
 docker compose --env-file .env pull
 docker compose --env-file .env run --rm migrate
 docker compose --env-file .env up -d --wait
@@ -70,7 +70,7 @@ admins can also access personal company projects.
 
 ## Website screenshots
 
-The 2026.1.1 images include Chromium. The application stores a page screenshot
+The 2026.2.0 images include Chromium. The application stores a page screenshot
 near its heading, with space above it, and shows it in the item panel. Existing
 links can be refreshed from the item details. Set `BUSYER_CAPTURE_SCREENSHOTS=false`
 to keep only metadata previews; `BUSYER_FETCH_METADATA=false` disables both.
