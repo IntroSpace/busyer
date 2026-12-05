@@ -1,6 +1,8 @@
 """Границы рендера, сохранность снимков и права чтения."""
 
 import os
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from uuid import UUID
 
 import pytest
@@ -109,10 +111,10 @@ def test_real_renderer_keeps_heading_below_sticky_header(monkeypatch):
     original_position = screenshots.position_at_title
     measured = {}
 
-    def position(page):
-        original_position(page)
-        measured["heading"] = page.locator("article h1").bounding_box()
-        measured["header"] = page.locator("header").bounding_box()
+    async def position(page):
+        await original_position(page)
+        measured["heading"] = await page.locator("article h1").bounding_box()
+        measured["header"] = await page.locator("header").bounding_box()
 
     monkeypatch.setattr(screenshots, "position_at_title", position)
     image = screenshots.capture_screenshot("https://example.org/article")
@@ -140,3 +142,83 @@ def test_old_link_is_idle_and_new_attempt_is_pending(client, app, settings):
         resource = session.get(Item, UUID(item["id"])).resource
         resource.screenshot_checked_at = utc_now()
     assert client.get(endpoint).json()["state"] == "pending"
+
+
+def test_parallel_downloads_share_byte_budget_and_reuse_cache(monkeypatch):
+    monkeypatch.setattr(screenshots, "TOTAL_LIMIT", 100)
+    monkeypatch.setattr(screenshots, "ASSET_LIMIT", 60)
+    both_started = Barrier(2)
+
+    def download(url, deadline, limit):
+        both_started.wait(timeout=3)
+        return Document(b"x" * limit, "text/css", "utf-8", url)
+
+    monkeypatch.setattr(screenshots, "download", download)
+    loader = screenshots.PageLoader()
+    urls = ["https://example.org/a.css", "https://example.org/b.css"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        documents = list(pool.map(lambda url: loader.load(url, "stylesheet"), urls))
+    assert sum(len(document.body) for document in documents) == loader.size == 100
+    assert loader.reserved == 0
+    assert loader.load(urls[0], "stylesheet") is documents[0]
+    with pytest.raises(PreviewError):
+        loader.load("https://example.org/c.css", "stylesheet")
+
+
+def test_failed_download_releases_reserved_budget(monkeypatch):
+    monkeypatch.setattr(
+        screenshots, "download", lambda *args: (_ for _ in ()).throw(PreviewError("Timeout"))
+    )
+    loader = screenshots.PageLoader()
+    with pytest.raises(PreviewError):
+        loader.load("https://example.org/a.css", "stylesheet")
+    assert loader.reserved == loader.size == 0
+    monkeypatch.setattr(
+        screenshots, "download", lambda *args: Document(b"font", "font/ttf", "utf-8", args[0])
+    )
+    assert loader.load("https://example.org/font.ttf", "font").body == b"font"
+
+
+@pytest.mark.skipif(not os.getenv("BUSYER_TEST_SCREENSHOTS"), reason="Нужен установленный Chromium")
+@pytest.mark.parametrize("style_failure", ["never", "once", "always"])
+def test_renderer_loads_styles_concurrently_and_rejects_partial_layout(monkeypatch, style_failure):
+    pytest.importorskip("playwright.async_api")
+    both_started = Barrier(2)
+    attempts = {}
+    html = b"""<html><head><link rel="stylesheet" href="/base.css">
+      <link rel="stylesheet" href="/article.css"></head><body>
+      <article><h1>Article heading</h1><p>Article body</p></article></body></html>"""
+
+    def download(url, deadline, limit):
+        if url.endswith("/article"):
+            return Document(html, "text/html", "utf-8", url)
+        attempts[url] = attempts.get(url, 0) + 1
+        if attempts[url] == 1:
+            both_started.wait(timeout=3)
+        if url.endswith("/base.css") and (
+            style_failure == "always" or (style_failure == "once" and attempts[url] == 1)
+        ):
+            raise PreviewError("Unavailable CSS")
+        css = b"body{margin:0} article{padding-top:1200px} h1{font-size:38px}"
+        return Document(css, "text/css", "utf-8", url)
+
+    monkeypatch.setattr(screenshots, "download", download)
+    measured = {}
+    original_position = screenshots.position_at_title
+
+    async def position(page):
+        await original_position(page)
+        measured["font_size"] = await page.locator("h1").evaluate(
+            "heading => getComputedStyle(heading).fontSize"
+        )
+        measured["heading"] = await page.locator("h1").bounding_box()
+
+    monkeypatch.setattr(screenshots, "position_at_title", position)
+    if style_failure == "always":
+        with pytest.raises(PreviewError, match="Стили страницы не загрузились"):
+            screenshots.capture_screenshot("https://example.org/article")
+    else:
+        assert screenshots.capture_screenshot("https://example.org/article").startswith(b"\xff\xd8")
+        assert measured["font_size"] == "38px"
+        assert measured["heading"]["y"] >= screenshots.TITLE_PADDING
+    assert attempts["https://example.org/base.css"] == (1 if style_failure == "never" else 2)

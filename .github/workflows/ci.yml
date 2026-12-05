@@ -55,7 +55,7 @@ jobs:
         run: |
           uv sync --locked --extra screenshots
           uv run --locked --extra screenshots playwright install --with-deps chromium --only-shell
-          uv run --locked --extra screenshots pytest -q tests/test_screenshots.py::test_real_renderer_keeps_heading_below_sticky_header
+          uv run --locked --extra screenshots pytest -q tests/test_screenshots.py
       - name: Build Python package and release bundles
         env:
           REPOSITORY: ${{ github.repository }}
