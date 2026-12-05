@@ -14,6 +14,12 @@
           const status = await response.json();
           if (!element.isConnected) return;
           if (status.state === 'ready') {
+            const existing = element.closest('.record-content')?.querySelector('.resource-cover');
+            if (existing) {
+              existing.src = status.image_url;
+              element.remove();
+              return;
+            }
             const link = document.createElement('a');
             link.className = 'record-image-link';
             link.href = status.image_url;
@@ -26,6 +32,10 @@
             image.alt = 'Снимок страницы у заголовка';
             link.append(image);
             element.replaceWith(link);
+            return;
+          }
+          if (status.state === 'idle') {
+            element.textContent = 'Снимок ещё не создан. Нажми «Обновить превью» в подробностях.';
             return;
           }
           if (status.state === 'failed' || status.state === 'disabled') {

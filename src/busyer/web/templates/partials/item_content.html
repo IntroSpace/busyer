@@ -10,8 +10,9 @@
       <a class="record-image-link" href="/items/{{ item.id }}/screenshot" target="_blank" rel="noopener" aria-label="Открыть превью крупнее">
         <img class="resource-cover" src="/items/{{ item.id }}/screenshot" alt="Снимок страницы {{ item.resource.domain }}" loading="lazy">
       </a>
-    {% elif settings.fetch_metadata and settings.capture_screenshots and not item.resource.screenshot_checked_at %}
-      <p class="hint" data-preview-pending="/items/{{ item.id }}/preview-status">Снимок загружается в фоне. Можно продолжать работу.</p>
+    {% endif %}
+    {% if settings.fetch_metadata and settings.capture_screenshots and not item.resource.screenshot_error and (not item.resource.screenshot_created_at or (item.resource.screenshot_checked_at and item.resource.screenshot_checked_at > item.resource.screenshot_created_at)) %}
+      <p class="hint" data-preview-pending="/items/{{ item.id }}/preview-status">{% if item.resource.screenshot_created_at %}Проверяем обновление снимка…{% else %}Проверяем готовность снимка…{% endif %}</p>
     {% endif %}
     <div class="resource-address">
       <a href="{{ item.resource.url }}" target="_blank" rel="noopener noreferrer">{{ icon('external', 16) }}{{ item.resource.domain.removeprefix('www.') }}</a>

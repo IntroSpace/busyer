@@ -4,6 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import RedirectResponse, Response
 
 from busyer.core.errors import DomainError
+from busyer.core.time import as_utc
 from busyer.modules.library.service import get_item
 from busyer.modules.previews.service import enrich_item
 from busyer.web.dependencies import AppSettings, CurrentUser, DbSession, FormData
@@ -40,13 +41,20 @@ def screenshot(item_id: UUID, session: DbSession, user: CurrentUser, settings: A
 def preview_status(item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings):
     item = get_item(session, user, item_id, settings.edition == "enterprise")
     resource = item.resource
-    if resource and resource.screenshot_created_at:
-        return {"state": "ready", "image_url": f"/items/{item.id}/screenshot"}
-    if not resource or not settings.fetch_metadata or not settings.capture_screenshots:
-        return {"state": "disabled"}
-    if resource.screenshot_checked_at:
+    enabled = settings.fetch_metadata and settings.capture_screenshots
+    if resource and enabled and resource.screenshot_checked_at and not resource.screenshot_error:
+        if not resource.screenshot_created_at or as_utc(resource.screenshot_checked_at) > as_utc(
+            resource.screenshot_created_at
+        ):
+            return {"state": "pending"}
+    if resource and resource.screenshot_error:
         return {"state": "failed", "error": resource.screenshot_error}
-    return {"state": "pending"}
+    if resource and resource.screenshot_created_at:
+        version = resource.screenshot_created_at.strftime("%Y%m%d%H%M%S%f")
+        return {"state": "ready", "image_url": f"/items/{item.id}/screenshot?v={version}"}
+    if not resource or not enabled:
+        return {"state": "disabled"}
+    return {"state": "idle"}
 
 
 @router.post("/items/{item_id}/preview", include_in_schema=False)

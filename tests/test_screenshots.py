@@ -97,9 +97,10 @@ def test_real_renderer_keeps_heading_below_sticky_header(monkeypatch):
     html = b"""<html><head><style>
       body {margin:0; font-family:Arial; min-height:2200px}
       header {position:fixed;top:0;width:100%;height:64px;background:#eee}
-      main {padding:600px 40px 0} h1 {font-size:38px}
-      </style></head><body><header>Fixed navigation</header><main>
-      <h1>Visible heading with space above it</h1><p>Article body</p></main></body></html>"""
+      main {padding:1200px 40px 0} h1 {font-size:38px}
+      </style></head><body><header><h1>Site brand</h1></header><main><article>
+      <h1>Visible heading with space above it</h1><p>Article body</p>
+      </article></main></body></html>"""
     monkeypatch.setattr(
         screenshots,
         "download",
@@ -110,7 +111,7 @@ def test_real_renderer_keeps_heading_below_sticky_header(monkeypatch):
 
     def position(page):
         original_position(page)
-        measured["heading"] = page.locator("h1").bounding_box()
+        measured["heading"] = page.locator("article h1").bounding_box()
         measured["header"] = page.locator("header").bounding_box()
 
     monkeypatch.setattr(screenshots, "position_at_title", position)
@@ -118,3 +119,24 @@ def test_real_renderer_keeps_heading_below_sticky_header(monkeypatch):
     assert image.startswith(b"\xff\xd8") and len(image) <= screenshots.SCREENSHOT_LIMIT
     assert measured["heading"]["y"] >= measured["header"]["height"] + 32
     assert measured["heading"]["y"] + measured["heading"]["height"] < 720
+
+
+def test_old_link_is_idle_and_new_attempt_is_pending(client, app, settings):
+    settings.fetch_metadata = False
+    item = make_item(client, kind="resource", url="https://example.org/old-bookmark")
+    settings.fetch_metadata = settings.capture_screenshots = True
+    endpoint = f"/items/{item['id']}/preview-status"
+    assert client.get(endpoint).json()["state"] == "idle"
+    with app.state.session_factory() as session, session.begin():
+        resource = session.get(Item, UUID(item["id"])).resource
+        resource.screenshot_checked_at = utc_now()
+    assert client.get(endpoint).json()["state"] == "pending"
+    with app.state.session_factory() as session, session.begin():
+        resource = session.get(Item, UUID(item["id"])).resource
+        resource.screenshot_image = b"\xff\xd8example"
+        resource.screenshot_created_at = utc_now()
+    assert client.get(endpoint).json()["state"] == "ready"
+    with app.state.session_factory() as session, session.begin():
+        resource = session.get(Item, UUID(item["id"])).resource
+        resource.screenshot_checked_at = utc_now()
+    assert client.get(endpoint).json()["state"] == "pending"

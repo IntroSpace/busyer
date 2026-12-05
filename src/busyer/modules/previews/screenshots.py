@@ -58,27 +58,32 @@ class PageLoader:
 
 def position_at_title(page):
     """Заголовок остаётся целиком ниже закреплённой шапки и дополнительного отступа."""
-    headings = page.locator("main h1, article h1, [role=main] h1, h1")
-    for heading in headings.all():
-        if not heading.is_visible() or not heading.inner_text().strip():
-            continue
-        heading.evaluate(
-            """(element, padding) => {
-              const top = element.getBoundingClientRect().top + window.scrollY;
-              window.scrollTo(0, Math.max(0, top - padding));
-              const overlays = [...document.querySelectorAll('header, nav, [role=banner]')];
-              let covered = 0;
-              for (const overlay of overlays) {
-                const style = getComputedStyle(overlay);
-                const box = overlay.getBoundingClientRect();
-                if (['fixed', 'sticky'].includes(style.position) && box.top <= 1 &&
-                    box.bottom > 0 && box.height < 180) covered = Math.max(covered, box.bottom);
-              }
-              window.scrollTo(0, Math.max(0, top - Math.max(padding, covered + 32)));
-            }""",
-            TITLE_PADDING,
-        )
-        return
+    deadline = monotonic() + 3
+    for selector in ("article h1", "main h1", "[role=main] h1", "h1"):
+        headings = page.locator(selector)
+        for index in range(min(headings.count(), 12)):
+            if monotonic() > deadline:
+                return
+            heading = headings.nth(index)
+            if not heading.is_visible() or not heading.inner_text().strip():
+                continue
+            heading.evaluate(
+                """(element, padding) => {
+                  const top = element.getBoundingClientRect().top + window.scrollY;
+                  window.scrollTo(0, Math.max(0, top - padding));
+                  const overlays = [...document.querySelectorAll('header, nav, [role=banner]')];
+                  let covered = 0;
+                  for (const overlay of overlays) {
+                    const style = getComputedStyle(overlay);
+                    const box = overlay.getBoundingClientRect();
+                    if (['fixed', 'sticky'].includes(style.position) && box.top <= 1 &&
+                        box.bottom > 0 && box.height < 180) covered = Math.max(covered, box.bottom);
+                  }
+                  window.scrollTo(0, Math.max(0, top - Math.max(padding, covered + 32)));
+                }""",
+                TITLE_PADDING,
+            )
+            return
     page.evaluate("window.scrollTo(0, 0)")
 
 

@@ -27,7 +27,7 @@ def current_item(session, item_id, url):
 def enrich_item(database_url, item_id, force=False, screenshots=False):
     engine = create_db_engine(database_url)
     try:
-        with Session(engine) as session:
+        with Session(engine) as session, session.begin():
             item = session.scalar(
                 select(Item).options(joinedload(Item.resource)).where(Item.id == item_id)
             )
@@ -36,6 +36,10 @@ def enrich_item(database_url, item_id, force=False, screenshots=False):
             url = item.resource.url
             need_metadata = force or not item.resource.metadata_checked_at
             need_screenshot = screenshots and (force or not item.resource.screenshot_checked_at)
+            if need_screenshot:
+                # Отмечаем начало до сети. Старый снимок остаётся доступен при обновлении.
+                item.resource.screenshot_checked_at = utc_now()
+                item.resource.screenshot_error = None
 
         if need_metadata:
             preview, error = None, None
