@@ -83,10 +83,15 @@ Published 2026.1.1 images do not contain them yet.
   Up to three suitable items are suggested. Activity defaults follow the item type
   and can be overridden in item settings. Starting uses an available window or creates
   a new one, checking overlaps and rounding the start to the next minute.
-- **Focus view:** a light, gently shaded page with one item, its source, context, and work notes.
+- **Focus view:** a gently shaded page in your chosen theme with one item, its source, context, and work notes.
   The optional timer starts hidden. One session can be active per user; leaving the page
   does not finish it. Finishing saves a note snapshot without completing the item.
   A linked calendar activity that has started can optionally be completed as well.
+- **Appearance:** open Settings at the bottom of the menu and choose System, Light, or Dark
+  (the interface labels are in Russian). System is the default and follows device changes.
+  A manual choice applies immediately, stays in this browser, and updates other open tabs.
+  It is a device preference rather than an account setting; if storage is blocked,
+  the choice lasts until the page reloads.
 
 Work-note drafts stay in this browser for up to 7 days, separately by user, item,
 and tab; Enterprise sign-out clears them. Saved notes and session history live in
@@ -98,6 +103,15 @@ the database. Additive migrations follow 2026.1.1; back up before updating.
 ![Choose an activity for the time available](docs/screenshots/available-time.jpg)
 
 ![A quiet focus view with work notes and a next step](docs/screenshots/focus-mode.jpg)
+
+</details>
+
+<details>
+<summary><strong>Dark theme and appearance settings</strong></summary>
+
+![Library and item panel in the dark theme](docs/screenshots/library-dark.jpg)
+
+![System, Light, and Dark theme choices](docs/screenshots/settings-dark.jpg)
 
 </details>
 
