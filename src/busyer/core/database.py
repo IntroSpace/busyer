@@ -21,6 +21,13 @@ def create_db_engine(database_url: str) -> Engine:
 
         @event.listens_for(engine, "connect")
         def enable_foreign_keys(connection, _):
+            # Встроенный lower SQLite знает только ASCII; поиск должен учитывать кириллицу.
+            connection.create_function(
+                "lower",
+                1,
+                lambda value: str(value).lower() if value is not None else None,
+                deterministic=True,
+            )
             connection.execute("PRAGMA foreign_keys=ON")
             connection.execute("PRAGMA busy_timeout=5000")
 

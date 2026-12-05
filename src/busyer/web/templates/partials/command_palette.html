@@ -1,0 +1,10 @@
+<dialog class="command-palette" id="command-palette" aria-labelledby="command-palette-title">
+  <div class="command-search">
+    {{ icon('search', 20) }}
+    <label class="visually-hidden" for="command-query" id="command-palette-title">Поиск и действия</label>
+    <input id="command-query" type="search" maxlength="200" placeholder="Найти запись, проект или действие…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results">
+    <button class="icon-button" type="button" data-close aria-label="Закрыть поиск">{{ icon('close', 18) }}</button>
+  </div>
+  <div class="command-results-wrap"><ul id="command-results" role="listbox" aria-label="Результаты поиска"></ul><p data-command-status role="status">Загружаем…</p></div>
+  <footer><span>↑ ↓ выбрать · Enter открыть</span><span>Esc закрыть</span></footer>
+</dialog>

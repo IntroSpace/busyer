@@ -32,6 +32,7 @@ from busyer.modules.preferences.routes import router as preferences_router
 from busyer.modules.previews.routes import router as previews_router
 from busyer.modules.projects.routes import router as projects_router
 from busyer.modules.revisits.routes import router as revisits_router
+from busyer.web.commands import router as commands_router
 from busyer.web.routes import router as system_router
 from busyer.web.views import render, validation_message
 
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         "/static", StaticFiles(directory=Path(__file__).parent / "web" / "static"), name="static"
     )
     app.include_router(system_router)
+    app.include_router(commands_router)
     app.include_router(preferences_router)
     app.include_router(library_router)
     app.include_router(planning_router)

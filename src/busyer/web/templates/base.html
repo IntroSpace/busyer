@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="{{ url_for('static', path='settings.css') }}?v={{ asset_version('settings.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='task-tools.css') }}?v={{ asset_version('task-tools.css') }}">
     <script type="module" src="{{ url_for('static', path='checklists.js') }}?v={{ asset_version('checklists.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', path='command-palette.css') }}?v={{ asset_version('command-palette.css') }}">
+    <script src="{{ url_for('static', path='command-palette.js') }}?v={{ asset_version('command-palette.js') }}" defer></script>
     <script src="{{ url_for('static', path='shortcuts.js') }}?v={{ asset_version('shortcuts.js') }}" defer></script>
     <script type="module" src="{{ url_for('static', path='work-notes.js') }}?v={{ asset_version('work-notes.js') }}"></script>
     {% if focus_mode|default(false) %}<script src="{{ url_for('static', path='focus.js') }}?v={{ asset_version('focus.js') }}" defer></script>{% endif %}
@@ -92,6 +94,7 @@
               </span>
             </div>
             <div class="topbar-actions">
+              <button class="command-open" type="button" data-command-open aria-label="Поиск и действия" title="Поиск и действия · Ctrl / Cmd + K">{{ icon('search', 18) }}<kbd>Ctrl K</kbd></button>
               <time class="today-label"
                     datetime="{{ today }}">{{ today.strftime("%d.%m.%Y") }}</time>
               <a class="button"
@@ -154,6 +157,7 @@
           <p>
             <strong>Вернись к результату.</strong> Отмечай завершённые занятия и записи. Лишнее отправляй в архив — его можно восстановить.
           </p>
+          <p><strong>Найди нужное.</strong> Ctrl / Cmd + K открывает поиск записей, проектов и действий. Во время ввода текста сочетание остаётся у поля; поиск доступен кнопкой в шапке.</p>
           <p><strong>Перебирай записи.</strong> В открытой панели переключай записи кнопками{% if preferences.navigation_label %} или клавишами {{ preferences.navigation_label }}{% endif %}. При наборе текста клавиши работают как обычно. Ширину панели на компьютере можно менять за левую границу. Вид списка, меню и клавиши доступны в <a href="/settings">настройках</a>.</p>
           {% if enterprise %}
             <p class="muted">Общие записи доступны всем участникам. Их меняет автор или администратор. Администратор также может курировать личные записи сотрудников; действия записываются в журнал.</p>
@@ -165,6 +169,7 @@
         {% block public_content %}{% endblock %}
       </main>
     {% endif %}
+    {% if user %}{% include 'partials/command_palette.html' %}{% endif %}
     <div id="toast" class="toast" role="status" hidden></div>
     {% if user %}<div class="archive-notice" data-archive-notice hidden>
       <span data-archive-message role="status"></span>

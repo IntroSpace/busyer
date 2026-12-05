@@ -44,3 +44,16 @@ test('saving notes can be disabled and never consumes plain Enter or an unrelate
     assert.equal(bindings().savesNotes(event('Enter', {ctrlKey: true, [flag]: true})), false);
   }
 });
+
+
+test('command palette accepts Ctrl/Cmd K in both layouts and ignores unsafe combinations', () => {
+  const keys = bindings();
+  for (const key of ['k', 'K', 'л', 'Л']) {
+    assert.equal(keys.opensPalette(event(key, {ctrlKey: true})), true);
+    assert.equal(keys.opensPalette(event(key, {metaKey: true})), true);
+  }
+  assert.equal(keys.opensPalette(event('unknown', {code: 'KeyK', ctrlKey: true})), true);
+  for (const extra of [{}, {ctrlKey: true, shiftKey: true}, {ctrlKey: true, altKey: true}, {ctrlKey: true, isComposing: true}, {ctrlKey: true, repeat: true}]) {
+    assert.equal(keys.opensPalette(event('k', extra)), false);
+  }
+});

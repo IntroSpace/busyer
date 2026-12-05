@@ -18,6 +18,10 @@
   }
   window.BusyerShortcuts = Object.freeze({
     navigationDelta,
+    opensPalette(event) {
+      return !!(event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
+        !event.isComposing && !event.repeat && letter(event, 'k');
+    },
     creates(event) { return letter(event, preferences.shortcut_create || 'n'); },
     savesNotes(event) {
       return preferences.shortcut_save !== false && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
