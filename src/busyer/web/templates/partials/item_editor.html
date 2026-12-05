@@ -121,7 +121,7 @@
       </div>
       <div class="form-actions">
         <a class="button button-secondary"
-           href="{% if item %}/items/{{ item.id }}{% elif form.get('source_item_id') %}/items/{{ form.get('source_item_id') }}{% else %}/{% endif %}"{% if panel_editor|default(false) %} data-panel-cancel{% endif %}>Отмена</a>
+           href="{% if item %}/items/{{ item.id }}{% elif form.get('source_item_id') %}/items/{{ form.get('source_item_id') }}{% else %}/library{% endif %}"{% if panel_editor|default(false) %} data-panel-cancel{% endif %}>Отмена</a>
         <button class="button" type="submit">{{ icon('check', 18) }}Сохранить запись</button>
       </div>
     </form>

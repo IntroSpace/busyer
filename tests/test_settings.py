@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 
 from busyer.app import create_app
+from busyer.manage import upgrade_database
 
 
 def test_personal_settings_and_theme_bootstrap(client):
@@ -20,6 +21,7 @@ def test_personal_settings_and_theme_bootstrap(client):
 
 
 def test_enterprise_settings_require_login(settings):
+    upgrade_database(settings)
     config = settings.model_copy(update={"edition": "enterprise"})
     with TestClient(create_app(config)) as guest:
         response = guest.get("/settings", follow_redirects=False)

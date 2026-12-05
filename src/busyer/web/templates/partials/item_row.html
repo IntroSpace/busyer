@@ -1,7 +1,7 @@
 {% macro item_row(item, caption='', completed=false) %}
 {% from 'icons.html' import icon %}
 <article class="record-row{% if completed %} record-row-completed{% endif %}" data-item-row id="item-{{ item.id }}">
-  {% if item.resource and item.resource.screenshot_created_at %}
+  {% if item.resource and item.resource.screenshot_created_at and preferences.row_preview %}
     <img class="record-thumbnail" src="/items/{{ item.id }}/screenshot" alt="" loading="lazy">
   {% else %}
     <span class="kind-icon kind-{{ item.kind }}">{{ icon(item.kind if item.kind != 'resource' else 'link', 20) }}</span>
@@ -10,9 +10,9 @@
     <h2><a href="/items/{{ item.id }}" data-item-preview aria-controls="item-panel" aria-expanded="false">{{ item.title }}</a></h2>
     <div class="record-row-meta">
       <span>{{ item.resource.domain.removeprefix('www.') if item.resource else kind_labels[item.kind] }}</span>
-      <span>{{ item.estimated_minutes }} мин</span>
-      {% if item.priority == 2 %}<span class="priority-label">Высокий приоритет</span>{% endif %}
-      {% if item.due_date %}<span class="{% if item.due_date < today and item.state == 'inbox' %}overdue{% endif %}">До {{ item.due_date.strftime('%d.%m.%Y') }}</span>{% endif %}
+      <span data-row-field="duration">{{ item.estimated_minutes }} мин</span>
+      {% if item.priority == 2 %}<span class="priority-label" data-row-field="priority">Высокий приоритет</span>{% endif %}
+      {% if item.due_date %}<span data-row-field="due" class="{% if item.due_date < today and item.state == 'inbox' %}overdue{% endif %}">До {{ item.due_date.strftime('%d.%m.%Y') }}</span>{% endif %}
       {% if item.visibility == 'shared' %}<span class="shared-label">Общее</span>{% endif %}
       {% if caption %}<span>{{ caption }}</span>{% endif %}
       {% if completed %}<span>Пройдено</span>{% endif %}

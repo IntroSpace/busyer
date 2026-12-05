@@ -87,7 +87,7 @@ function setup() {
       if (JSON.stringify(values(form)) !== baseline) unprotected.add(form);
     });
     form.addEventListener('keydown', event => {
-      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.isComposing && !event.repeat) {
+      if (window.BusyerShortcuts.savesNotes(event)) {
         event.preventDefault(); form.requestSubmit(form.querySelector('button[type="submit"]'));
       }
     });

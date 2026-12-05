@@ -17,8 +17,8 @@
       </details>
     </article>
   {% else %}
-    <div class="panel project-card"><h2>Пока всё под рукой</h2><p class="muted">Находки появятся через 14 дней после сохранения или просмотра. Запланированные, завершённые и архивные записи сюда не попадают.</p><a class="button button-secondary" href="/">К библиотеке</a></div>
+    <div class="panel project-card"><h2>Пока всё под рукой</h2><p class="muted">Находки появятся через {{ preferences.review_days }} {{ preferences.review_days|plural_ru('день', 'дня', 'дней') }} после сохранения или просмотра. Запланированные, завершённые и архивные записи сюда не попадают.</p><a class="button button-secondary" href="/library">К библиотеке</a></div>
   {% endfor %}
-  <details class="rediscovery-compact"><summary>Как появляются находки</summary><p class="hint">До трёх записей за раз. Просмотр откладывает следующее напоминание на 14 дней. Часто откладываемые записи показываются ниже.</p></details>
+  <details class="rediscovery-compact"><summary>Как появляются находки</summary><p class="hint">До {{ preferences.review_count }} {{ preferences.review_count|plural_ru('записи', 'записей', 'записей') }} за раз. Просмотр откладывает следующее напоминание на {{ preferences.review_days }} {{ preferences.review_days|plural_ru('день', 'дня', 'дней') }}. Часто откладываемые записи показываются ниже.</p></details>
 </div>
 {% endblock %}

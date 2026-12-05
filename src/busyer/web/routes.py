@@ -23,11 +23,6 @@ from busyer.web.views import render, validate_csrf
 router = APIRouter()
 
 
-@router.get("/settings", include_in_schema=False)
-def interface_settings(request: Request, user: CurrentUser):
-    return render(request, "settings.html", active_page="settings")
-
-
 @router.post("/resources", include_in_schema=False)
 def create_resource_form(
     request: Request,

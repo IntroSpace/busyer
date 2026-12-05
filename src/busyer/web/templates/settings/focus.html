@@ -1,0 +1,5 @@
+<p class="settings-intro">Спокойное место для одного дела. Выбранная тема сохраняется.</p>
+{{ select('focus_shade', 'Приглушение', [('none', 'Без приглушения'), ('soft', 'Мягкая тень'), ('deeper', 'Чуть глубже')]) }}
+{{ toggle('focus_timer', 'Показывать таймер сразу', 'Во время занятия его по-прежнему можно скрыть.') }}
+{{ toggle('focus_context', 'Раскрывать контекст записи', 'Текст материала будет виден сразу после открытия.') }}
+<div class="focus-settings-preview" data-focus-preview aria-label="Пример режима занятия"><small>Пример · одно дело</small><h3>Разобраться с asyncio</h3><p data-focus-sample-context>Прочитать раздел и попробовать небольшой пример.</p><span data-focus-sample-timer>12:34 · занятие идёт</span><div class="focus-sample-notes"><strong>Твои заметки</strong><p>Остановился на очередях. Дальше — проверить пример.</p></div></div>

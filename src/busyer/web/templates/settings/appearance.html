@@ -1,0 +1,18 @@
+<fieldset class="theme-options" data-theme-controls aria-describedby="theme-hint" disabled>
+  <legend>Тема интерфейса</legend>
+  {% for value, label, symbol, hint in [('system', 'Система', 'system', 'Как на устройстве'), ('light', 'Светлая', 'sun', 'Светлые поверхности'), ('dark', 'Тёмная', 'moon', 'Мягкий тёмный фон')] %}
+  <label class="theme-option"><input type="radio" name="theme" value="{{ value }}" data-theme-option{% if value == 'system' %} checked{% endif %}><span>{{ icon(symbol, 21) }}<strong>{{ label }}</strong><small>{{ hint }}</small></span></label>
+  {% endfor %}
+</fieldset>
+<p class="hint" id="theme-hint">Тема применяется сразу и запоминается только в этом браузере.</p><p class="theme-status" data-theme-status role="status"></p>
+<div class="settings-divider"></div>
+{{ select('density', 'Плотность списков', [('compact', 'Компактно'), ('comfortable', 'Свободнее')]) }}
+<fieldset class="settings-fieldset"><legend>Что показывать в строках записей</legend><div class="settings-checks">{% for key, label in [('row_preview', 'Превью сайтов'), ('row_duration', 'Длительность'), ('row_priority', 'Приоритет'), ('row_due', 'Срок')] %}<label><input type="checkbox" name="{{ key }}"{% if preference_form[key] %} checked{% endif %}>{{ label }}</label>{% endfor %}</div></fieldset>
+<div class="settings-preview settings-record-preview" data-record-preview aria-label="Пример строки записи">
+  <small class="preview-caption">Так будет выглядеть список</small>
+  <div class="record-list"><article class="record-row">
+    <span class="sample-thumbnail" data-sample-field="preview" aria-hidden="true"><i></i><i></i><i></i></span><span class="kind-icon kind-resource" data-sample-icon>{{ icon('link') }}</span>
+    <div class="record-row-body"><h3>Разобраться с asyncio</h3><div class="record-row-meta"><span>docs.python.org</span><span data-sample-field="duration">25 мин</span><span class="priority-label" data-sample-field="priority">Высокий приоритет</span><span data-sample-field="due">До 15 декабря</span></div></div>
+  </article></div>
+</div>
+<p class="hint">Поля скрываются только в списках. В открытой записи вся информация остаётся доступной.</p>

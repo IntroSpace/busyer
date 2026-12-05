@@ -18,16 +18,31 @@ from busyer.modules.accounts.models import LoginSession, User
 from busyer.modules.accounts.service import token_hash
 
 
-def get_settings(request: Request) -> Settings:
-    return request.app.state.settings
-
-
 def get_session(request: Request) -> Iterator[Session]:
     with request.app.state.session_factory() as session, session.begin():
         yield session
 
 
 DbSession = Annotated[Session, Depends(get_session, scope="function")]
+
+
+def get_settings(request: Request, session: DbSession) -> Settings:
+    from busyer.modules.preferences.service import get_features
+
+    base = request.app.state.settings
+    features, version = get_features(session)
+    request.state.features = features
+    request.state.features_version = version
+    effective = base.model_copy(
+        update={
+            "fetch_metadata": base.fetch_metadata and features.previews,
+            "capture_screenshots": base.capture_screenshots and features.previews,
+        }
+    )
+    request.state.settings = effective
+    return effective
+
+
 AppSettings = Annotated[Settings, Depends(get_settings)]
 
 
@@ -52,6 +67,9 @@ def get_current_user(request: Request, session: DbSession, settings: AppSettings
     request.state.user = SimpleNamespace(
         id=user.id, name=user.name, username=user.username, role=user.role, timezone=user.timezone
     )
+    from busyer.modules.preferences.service import get_preferences
+
+    request.state.preferences, request.state.preferences_version = get_preferences(session, user.id)
     return user
 
 

@@ -12,6 +12,8 @@ from pydantic import ValidationError
 
 from busyer import __version__
 from busyer.core.time import as_utc, utc_now
+from busyer.modules.preferences.schemas import Features, Preferences
+from busyer.modules.preferences.service import navigation
 
 WEB_DIR = Path(__file__).parent
 templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
@@ -61,6 +63,8 @@ templates.env.globals.update(
         "block.cancel": "Отменено занятие",
         "focus.started": "Начато личное занятие",
         "focus.finished": "Закончено личное занятие",
+        "preferences.updated": "Изменены личные настройки",
+        "features.updated": "Изменены функции установки",
         "project.saved": "Сохранён проект",
         "project.progress": "Изменён личный прогресс",
         "project.archived": "Проект отправлен в архив",
@@ -93,7 +97,9 @@ def validation_message(error: ValidationError) -> str:
 
 
 def render(request: Request, name: str, *, status_code: int = 200, **context):
-    settings = request.app.state.settings
+    settings = getattr(request.state, "settings", request.app.state.settings)
+    preferences = context.pop("preferences", getattr(request.state, "preferences", Preferences()))
+    features = getattr(request.state, "features", Features())
     user = context.pop("user", getattr(request.state, "user", None))
     login_token = getattr(request.state, "csrf_token", None)
     csrf = login_token or request.cookies.get("busyer_csrf") or secrets.token_urlsafe(32)
@@ -105,6 +111,9 @@ def render(request: Request, name: str, *, status_code: int = 200, **context):
         status_code=status_code,
         context={
             "settings": settings,
+            "preferences": preferences,
+            "features": features,
+            "navigation": navigation(preferences, features),
             "user": user,
             "enterprise": settings.edition == "enterprise",
             "csrf_token": csrf,

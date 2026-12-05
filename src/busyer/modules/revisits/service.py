@@ -10,15 +10,19 @@ from busyer.core.time import as_utc, utc_now
 from busyer.modules.accounts.models import User
 from busyer.modules.library.models import Item
 from busyer.modules.planning.models import TimeBlock
+from busyer.modules.preferences.service import get_features, get_preferences
 from busyer.modules.projects.models import ProjectProgress
 from busyer.modules.revisits.models import ItemAttention
 
-REVIEW_AFTER = timedelta(days=14)
-
 
 def suggestions(
-    session: Session, user: User, enterprise: bool = False, limit: int = 3
+    session: Session, user: User, enterprise: bool = False, limit: int | None = None
 ) -> list[Item]:
+    if not get_features(session)[0].revisits:
+        return []
+    preferences, _ = get_preferences(session, user.id)
+    review_after = timedelta(days=preferences.review_days)
+    limit = preferences.review_count if limit is None else limit
     now = utc_now()
     access = Item.owner_id == user.id
     if enterprise:
@@ -28,7 +32,7 @@ def suggestions(
     )
     completed = select(ProjectProgress.item_id).where(ProjectProgress.user_id == user.id)
     eligible = or_(
-        and_(ItemAttention.item_id.is_(None), Item.created_at <= now - REVIEW_AFTER),
+        and_(ItemAttention.item_id.is_(None), Item.created_at <= now - review_after),
         ItemAttention.next_review_at <= now,
     )
     return list(
@@ -66,16 +70,22 @@ def attention(session: Session, user: User, item: Item) -> ItemAttention:
             user_id=user.id,
             item_id=item.id,
             snooze_count=0,
-            next_review_at=utc_now() + REVIEW_AFTER,
+            next_review_at=utc_now()
+            + timedelta(days=get_preferences(session, user.id)[0].review_days),
         )
         session.add(row)
     return row
 
 
 def mark_opened(session: Session, user: User, item: Item) -> None:
+    if not get_features(session)[0].revisits:
+        return
     row = attention(session, user, item)
     row.last_opened_at = utc_now()
-    row.next_review_at = row.last_opened_at + REVIEW_AFTER
+    row.next_review_at = row.last_opened_at + timedelta(
+        days=get_preferences(session, user.id)[0].review_days
+    )
+    row.is_snoozed = False
 
 
 def snooze(session: Session, user: User, item: Item, until: datetime) -> None:
@@ -85,4 +95,5 @@ def snooze(session: Session, user: User, item: Item, until: datetime) -> None:
         raise DomainError("Выбери будущую дату в пределах года.")
     row = attention(session, user, item)
     row.next_review_at = until
+    row.is_snoozed = True
     row.snooze_count += 1

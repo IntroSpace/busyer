@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, joinedload
 from busyer.core.database import create_db_engine
 from busyer.core.time import utc_now
 from busyer.modules.library.models import Item
+from busyer.modules.preferences.service import get_features
 from busyer.modules.previews.fetcher import fetch_preview
 from busyer.modules.previews.screenshots import capture_screenshot
 
@@ -28,6 +29,8 @@ def enrich_item(database_url, item_id, force=False, screenshots=False):
     engine = create_db_engine(database_url)
     try:
         with Session(engine) as session, session.begin():
+            if not get_features(session)[0].previews:
+                return
             item = session.scalar(
                 select(Item).options(joinedload(Item.resource)).where(Item.id == item_id)
             )

@@ -12,6 +12,7 @@ if (toggle && timer) {
     timer.textContent = `${hours ? `${hours}:` : ''}${minutes}:${remainder}`;
   }
   toggle.addEventListener('change', () => { timer.hidden = !toggle.checked; update(); });
+  timer.hidden = !toggle.checked;
   update();
   setInterval(update, 1000);
 }

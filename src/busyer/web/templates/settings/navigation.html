@@ -1,0 +1,9 @@
+<p class="settings-intro">Оставь нужные разделы и расставь их по порядку. Библиотека и настройки доступны всегда.</p>
+<div class="settings-nav-editor">
+  <div><div class="nav-order" data-nav-order>{% for key in preference_form.nav_order %}{% set entry = navigation_choices[key] %}
+    <div class="nav-order-row" data-nav-row="{{ key }}"><input type="hidden" name="nav_order" value="{{ key }}">{% if key == 'library' %}<input type="hidden" name="visible_sections" value="library">{% endif %}<label><input type="checkbox" name="visible_sections" value="{{ key }}"{% if key == 'library' or key not in preference_form.hidden_sections %} checked{% endif %}{% if key == 'library' %} disabled{% endif %}>{{ icon(entry[2], 16) }}{{ entry[0] }}</label><button class="icon-button" type="button" disabled data-move-nav="-1" aria-label="Поднять {{ entry[0] }}">{{ icon('up', 17) }}</button><button class="icon-button" type="button" disabled data-move-nav="1" aria-label="Опустить {{ entry[0] }}">{{ icon('down', 17) }}</button></div>
+  {% endfor %}</div><p class="hint">Скрытый раздел можно открыть по прямой ссылке. Данные и права доступа сохраняются.</p></div>
+  <aside class="settings-preview menu-preview" aria-label="Пример меню"><small class="preview-caption">Твоё меню</small><div data-menu-preview></div><span class="menu-preview-fixed">{{ icon('settings', 16) }}Настройки</span></aside>
+</div>
+{{ select('start_page', 'Страница при открытии Busyer', [('library', 'Моя библиотека'), ('plan', 'План дня'), ('available', 'Есть время')]) }}
+<p class="hint">Откроется по адресу главной страницы и по нажатию на логотип. Меню «Моя библиотека» всегда ведёт к списку записей.</p>

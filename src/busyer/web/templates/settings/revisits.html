@@ -1,0 +1,4 @@
+<p class="settings-intro">Выбери, когда возвращаться к сохранённому и сколько находок показывать.</p>
+{% if not features.revisits %}<p class="info-strip">Находки отключены для установки. Эти значения пригодятся, когда их включат.</p>{% endif %}
+<div class="settings-grid">{{ number('review_days', 'Возвращаться через, дней', 1, 180) }}{{ number('review_count', 'Находок за раз', 1, 10) }}</div>
+<div class="settings-preview"><small class="preview-caption">Ритм возвращения</small><p data-revisit-preview></p><p class="hint">Запланированные и завершённые записи не предлагаются. Явное «Отложить до даты» сохраняется при смене интервала.</p></div>

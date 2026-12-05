@@ -5,7 +5,7 @@
 {% block content %}
   <div class="page-width editor-page">
     <a class="back-link"{% if item %} data-editor-cancel{% endif %}
-       href="{% if item %}/items/{{ item.id }}{% elif form.get('source_item_id') %}/items/{{ form.get('source_item_id') }}{% else %}/{% endif %}">Отмена и возврат</a>
+       href="{% if item %}/items/{{ item.id }}{% elif form.get('source_item_id') %}/items/{{ form.get('source_item_id') }}{% else %}/library{% endif %}">Отмена и возврат</a>
     <div class="page-heading">
       <div>
         <h1>

@@ -1,0 +1,6 @@
+<p class="settings-intro">Клавиши работают в подходящем контексте и учитывают английскую и русскую раскладку.</p>
+{{ select('shortcut_create', 'Новая запись', [('n', 'N / Т'), ('a', 'A / Ф'), ('b', 'B / И'), ('off', 'Отключено')]) }}
+{{ select('shortcut_navigation', 'Переключение записей в списке и панели', [('vertical', '↑ / ↓'), ('horizontal', '← / →'), ('vim', 'K / Л — назад, J / О — вперёд'), ('off', 'Отключено')]) }}
+{{ toggle('shortcut_save', 'Ctrl / Cmd + Enter сохраняет рабочие заметки') }}
+<div class="settings-preview shortcut-preview" data-shortcut-preview aria-label="Выбранные клавиши"></div>
+<p class="hint">При наборе текста буквенные клавиши и стрелки работают как обычно. Esc всегда возвращает из редактирования к просмотру и закрывает диалоги.</p>

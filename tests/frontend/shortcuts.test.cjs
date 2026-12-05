@@ -31,7 +31,9 @@ function workspace({panelOpen = false, editor = false, modal = false, newShortcu
     dispatchEvent: () => canLeaveNotes,
     addEventListener: (type, callback) => listeners.set(type, callback),
   };
-  runInNewContext(source, {document, window: {addEventListener() {}}, setTimeout, clearTimeout, Event});
+  const context = {document, window: {addEventListener() {}}, setTimeout, clearTimeout, Event};
+  runInNewContext(readFileSync(resolve(__dirname, '../../src/busyer/web/static/shortcuts.js'), 'utf8'), context);
+  runInNewContext(source, context);
   return {
     actions, attributes,
     press(options = {}, {editing = false, form = false, record = false} = {}) {

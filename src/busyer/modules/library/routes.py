@@ -68,6 +68,7 @@ def project_choices(session, user, settings, owner_id=None):
 
 
 @router.get("/", include_in_schema=False)
+@router.get("/library", include_in_schema=False)
 def library(
     request: Request,
     session: DbSession,
@@ -79,6 +80,12 @@ def library(
     q: str = Query(default="", max_length=200),
     page: int = Query(default=1, ge=1),
 ):
+    if request.url.path == "/" and not request.url.query:
+        from busyer.modules.preferences.schemas import NAVIGATION
+
+        start = request.state.preferences.start_page
+        if start != "library":
+            return RedirectResponse(NAVIGATION[start][1], 303)
     enterprise = settings.edition == "enterprise"
     result = search_items(
         session,
@@ -124,10 +131,12 @@ def new_item(
     user: CurrentUser,
     session: DbSession,
     settings: AppSettings,
-    kind: Literal["resource", "note", "idea", "task"] = "task",
+    kind: Literal["resource", "note", "idea", "task"] | None = None,
     project_id: UUID | None = None,
     source_id: UUID | None = None,
 ):
+    preferences = request.state.preferences
+    kind = kind or preferences.new_kind
     source = (
         get_item(session, user, source_id, settings.edition == "enterprise") if source_id else None
     )
@@ -149,8 +158,9 @@ def new_item(
             "kind": kind,
             "source_item_id": str(source.id) if source else "",
             "title": f"Попробовать: {source.title}"[:300] if source else "",
-            "estimated_minutes": 25,
-            "priority": 1,
+            "estimated_minutes": preferences.new_minutes,
+            "priority": preferences.new_priority,
+            "activity": preferences.new_activity,
             "project_id": str(project_id) if project_id else "",
             "visibility": visibility,
         },

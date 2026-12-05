@@ -1,0 +1,9 @@
+{% macro toggle(name, label, hint='') -%}
+<label class="setting-toggle"><span><strong>{{ label }}</strong>{% if hint %}<small>{{ hint }}</small>{% endif %}</span><input type="checkbox" name="{{ name }}"{% if preference_form[name] %} checked{% endif %}></label>
+{%- endmacro %}
+{% macro select(name, label, options) -%}
+<div class="field"><label for="pref-{{ name }}">{{ label }}</label><select id="pref-{{ name }}" name="{{ name }}">{% for value, text in options %}<option value="{{ value }}"{% if preference_form[name]|string == value|string %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></div>
+{%- endmacro %}
+{% macro number(name, label, minimum, maximum) -%}
+<div class="field"><label for="pref-{{ name }}">{{ label }}</label><input id="pref-{{ name }}" name="{{ name }}" type="number" min="{{ minimum }}" max="{{ maximum }}" value="{{ preference_form[name] }}" required></div>
+{%- endmacro %}

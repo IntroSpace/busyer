@@ -1,0 +1,13 @@
+{% set manager = not enterprise or user.role == 'admin' %}
+{% set chosen = features_form|default(features) %}
+<p class="settings-intro">{% if enterprise %}Общие возможности всей установки. Изменять их может администратор.{% else %}Возможности твоей установки. Отключение сохраняет записи и уже загруженные снимки.{% endif %}</p>
+<form method="post" action="/settings/features" data-features-form data-unsaved-error="{{ features_error|default(false)|lower }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="expected_version" value="{{ features_version }}">
+  <fieldset class="settings-fieldset"{% if not manager %} disabled{% endif %}>
+    <label class="setting-toggle"><span><strong>Загружать превью ссылок</strong><small>Получать заголовки{% if installation_settings.capture_screenshots %} и снимки{% endif %} с сайтов после сохранения и по кнопке обновления.</small></span><input type="checkbox" name="previews"{% if chosen.previews and installation_settings.fetch_metadata %} checked{% endif %}{% if not installation_settings.fetch_metadata %} disabled{% endif %}></label>
+    {% if not installation_settings.fetch_metadata %}<p class="hint">Загрузка запрещена конфигурацией сервера. Этот переключатель не может включить её.</p>{% endif %}
+    <label class="setting-toggle"><span><strong>Возвращаться к находкам</strong><small>Предлагать забытые записи и запоминать даты возвращения.</small></span><input type="checkbox" name="revisits"{% if chosen.revisits %} checked{% endif %}></label>
+  </fieldset>
+  <p class="hint">Отключённые находки исчезнут из меню и перестанут отслеживать просмотры. Уже начатый запрос превью может закончиться; новые не запускаются.</p>
+  {% if manager %}<button class="button" type="submit">Сохранить функции</button>{% else %}<p class="hint">Личные настройки вида и меню доступны тебе независимо от этих переключателей.</p>{% endif %}
+</form>

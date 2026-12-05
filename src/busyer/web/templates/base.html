@@ -1,7 +1,7 @@
 {% from 'icons.html' import icon %}
-{% set new_shortcut = active_page in ['library', 'plan', 'projects', 'revisit', 'capture', 'available'] and not disable_new_shortcut|default(false) %}
+{% set new_shortcut = active_page in ['library', 'plan', 'projects', 'revisit', 'capture', 'available'] and not disable_new_shortcut|default(false) and preferences.shortcut_create != 'off' %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-preferences="{{ preferences.model_dump_json() }}" data-density="{{ preferences.density }}" data-focus-shade="{{ preferences.focus_shade }}"{% for field in ['preview', 'duration', 'priority', 'due'] %} data-row-{{ field }}="{{ preferences|attr('row_' ~ field)|lower }}"{% endfor %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,6 +14,8 @@
           href="{{ url_for('static', path='styles.css') }}?v={{ asset_version('styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v={{ asset_version('workspace.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='focus.css') }}?v={{ asset_version('focus.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='settings.css') }}?v={{ asset_version('settings.css') }}">
+    <script src="{{ url_for('static', path='shortcuts.js') }}?v={{ asset_version('shortcuts.js') }}" defer></script>
     <script type="module" src="{{ url_for('static', path='work-notes.js') }}?v={{ asset_version('work-notes.js') }}"></script>
     {% if focus_mode|default(false) %}<script src="{{ url_for('static', path='focus.js') }}?v={{ asset_version('focus.js') }}" defer></script>{% endif %}
     <script src="{{ url_for('static', path='app.js') }}?v={{ asset_version('app.js') }}" defer>
@@ -39,14 +41,7 @@
             {% if enterprise %}ПРОСТРАНСТВО КОМАНДЫ{% else %}ЛИЧНОЕ ПРОСТРАНСТВО{% endif %}
           </div>
           <nav class="main-nav">
-            <a class="nav-link {% if active_page == 'library' and scope|default('mine') == 'mine' %}active{% endif %}"
-               href="/">{{ icon("inbox") }}Моя библиотека</a>
-            <a class="nav-link {% if active_page == 'plan' %}active{% endif %}"
-               href="/plan">{{ icon("calendar") }}План дня</a>
-            <a class="nav-link {% if active_page == 'available' %}active{% endif %}" href="/available">{{ icon('sun') }}Есть время</a>
-            <a class="nav-link {% if active_page == 'capture' %}active{% endif %}" href="/capture/setup">{{ icon('link') }}Из браузера</a>
-            <a class="nav-link {% if active_page == 'revisit' %}active{% endif %}" href="/revisit">{{ icon('spark') }}Находки</a>
-            <a class="nav-link {% if active_page == 'projects' %}active{% endif %}" href="/projects">{{ icon('layers') }}Проекты</a>
+            {% for entry in navigation %}<a class="nav-link {% if active_page == entry.key and (entry.key != 'library' or scope|default('mine') == 'mine') %}active{% endif %}" href="{{ entry.href }}">{{ icon(entry.icon) }}{{ entry.label }}</a>{% endfor %}
             {% if enterprise %}
               <a class="nav-link {% if scope|default('mine') == 'shared' %}active{% endif %}"
                  href="/?scope=shared">{{ icon("team") }}Общее пространство</a>
@@ -99,7 +94,7 @@
                     datetime="{{ today }}">{{ today.strftime("%d.%m.%Y") }}</time>
               <a class="button"
                  href="/items/new"
-                 {% if new_shortcut %}data-new title="Добавить запись · N / Т"{% else %}title="Добавить запись"{% endif %}>{{ icon('plus', 18) }}Добавить{% if new_shortcut %}<kbd>N</kbd>{% endif %}
+                 {% if new_shortcut %}data-new title="Добавить запись · {{ preferences.create_label }}"{% else %}title="Добавить запись"{% endif %}>{{ icon('plus', 18) }}Добавить{% if new_shortcut %}<kbd>{{ preferences.shortcut_create|upper }}</kbd>{% endif %}
               </a>
             </div>
           </header>
@@ -113,8 +108,8 @@
                 <div class="panel-navigation">
                   <h2 id="item-panel-title">Запись</h2>
                   <span class="panel-position" data-panel-position aria-live="polite"></span>
-                  <button class="icon-button" type="button" data-panel-previous aria-label="Предыдущая запись" title="Предыдущая запись · ↑" disabled>{{ icon('up', 17) }}</button>
-                  <button class="icon-button" type="button" data-panel-next aria-label="Следующая запись" title="Следующая запись · ↓" disabled>{{ icon('down', 17) }}</button>
+                  <button class="icon-button" type="button" data-panel-previous aria-label="Предыдущая запись" title="Предыдущая запись{% if preferences.previous_label %} · {{ preferences.previous_label }}{% endif %}" disabled>{{ icon('up', 17) }}</button>
+                  <button class="icon-button" type="button" data-panel-next aria-label="Следующая запись" title="Следующая запись{% if preferences.next_label %} · {{ preferences.next_label }}{% endif %}" disabled>{{ icon('down', 17) }}</button>
                 </div>
                 <div class="panel-header-actions">
                   <a class="icon-button" data-panel-permalink aria-label="Открыть запись отдельно" title="Открыть отдельно">{{ icon('external', 18) }}</a>
@@ -157,7 +152,7 @@
           <p>
             <strong>Вернись к результату.</strong> Отмечай завершённые занятия и записи. Лишнее отправляй в архив — его можно восстановить.
           </p>
-          <p><strong>Перебирай находки.</strong> В открытой панели переключай записи клавишами ↑ и ↓. При наборе текста они работают как обычно. Ширину панели на компьютере можно менять за левую границу.</p>
+          <p><strong>Перебирай записи.</strong> В открытой панели переключай записи кнопками{% if preferences.navigation_label %} или клавишами {{ preferences.navigation_label }}{% endif %}. При наборе текста клавиши работают как обычно. Ширину панели на компьютере можно менять за левую границу. Вид списка, меню и клавиши доступны в <a href="/settings">настройках</a>.</p>
           {% if enterprise %}
             <p class="muted">Общие записи доступны всем участникам. Их меняет автор или администратор. Администратор также может курировать личные записи сотрудников; действия записываются в журнал.</p>
           {% endif %}

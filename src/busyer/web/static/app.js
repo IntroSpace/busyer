@@ -38,10 +38,10 @@ document.addEventListener('keydown', event => {
   const editor = panel?.querySelector('[data-item-form]');
   const blockingDialog = document.querySelector('dialog[open]:not(#item-panel)');
   const navigating = !editor && !blockingDialog && !event.target.closest('form') && (panel || event.target.closest('a[data-item-preview]'));
-  if (navigating && !event.shiftKey && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
+  if (navigating && window.BusyerShortcuts.navigationDelta(event)) {
     shortcutNavigation.setAttribute('data-shortcut-navigation', '');
   }
-  const newItem = event.code === 'KeyN' || ['n', 'т'].includes(event.key.toLowerCase());
+  const newItem = window.BusyerShortcuts.creates(event);
   if (newItem && !event.repeat && !editor && !blockingDialog && !event.target.closest('form')) {
     const link = document.querySelector('[data-new]');
     if (link) {
@@ -71,11 +71,11 @@ document.addEventListener('invalid', event => {
   if (section) section.open = true;
 }, true);
 document.querySelectorAll('[data-back]').forEach(button => {
-  button.addEventListener('click', () => { if (history.length > 1) history.back(); else location.assign('/'); });
+  button.addEventListener('click', () => { if (history.length > 1) history.back(); else location.assign('/library'); });
 });
 document.addEventListener('submit', event => {
   const form = event.target;
-  if (form.method.toLowerCase() !== 'post') return;
+  if (event.defaultPrevented || form.method.toLowerCase() !== 'post') return;
   form.querySelectorAll('button[type="submit"], button:not([type])').forEach(button => { button.disabled = true; });
 });
 window.addEventListener('pageshow', () => document.querySelectorAll('button:disabled').forEach(button => { button.disabled = false; }));

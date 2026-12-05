@@ -3,7 +3,7 @@
 {% block title %}{{ item.title }} — Busyer{% endblock %}
 {% block content %}
 <div class="page-width detail-page">
-  <a class="back-link" href="/">← К библиотеке</a>
+  <a class="back-link" href="/library">← К библиотеке</a>
   {% if request.query_params.get('notice') == 'exists' %}
     <div class="notice" role="status">Эта ссылка уже у тебя. Первая запись сохранена без изменений.</div>
   {% elif request.query_params.get('notice') == 'saved' %}

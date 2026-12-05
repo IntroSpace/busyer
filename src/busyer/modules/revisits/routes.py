@@ -17,6 +17,8 @@ router = APIRouter()
 
 @router.get("/revisit", include_in_schema=False)
 def revisit_page(request: Request, session: DbSession, user: CurrentUser, settings: AppSettings):
+    if not request.state.features.revisits:
+        raise DomainError("Находки отключены в настройках установки.", 404)
     return render(
         request,
         "revisit.html",
@@ -37,6 +39,8 @@ def snooze_form(
     data: FormData,
 ):
     validate_csrf(request, data.get("csrf_token", ""))
+    if not request.state.features.revisits:
+        raise DomainError("Находки отключены в настройках установки.", 404)
     item = get_item(session, user, item_id, settings.edition == "enterprise")
     try:
         until = datetime.combine(

@@ -5,7 +5,7 @@
 {% block focus_content %}
 <div class="focus-page">
   <header class="focus-topbar">
-    <a class="focus-brand" href="/">Busyer<span>.</span></a>
+    <a class="focus-brand" href="/library">Busyer<span>.</span></a>
     <span>Время для одного дела</span>
     <a class="quiet-link" href="/items/{{ item.id }}" data-focus-exit>{{ icon('close', 17) }}К записи</a>
   </header>
@@ -17,13 +17,13 @@
       {% if item.resource %}<a class="focus-resource" href="{{ item.resource.url }}" target="_blank" rel="noopener noreferrer">{{ icon('external', 16) }}Открыть материал <small>{{ item.resource.domain }}</small></a>{% endif %}
       {% if source_item %}<a class="focus-resource" href="{{ source_item.resource.url if source_item.resource else '/items/' ~ source_item.id }}"{% if source_item.resource %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ icon('link', 16) }}{{ source_item.title }}</a>{% endif %}
     </section>
-    {% if item.note %}<details class="focus-context"><summary>Контекст записи</summary><div class="note-content">{{ item.note }}</div></details>{% endif %}
+    {% if item.note %}<details class="focus-context"{% if preferences.focus_context %} open{% endif %}><summary>Контекст записи</summary><div class="note-content">{{ item.note }}</div></details>{% endif %}
     {% if work_note and work_note.next_step and not focus_session %}<div class="focus-resume"><small>В прошлый раз ты остановился здесь</small><p class="note-content">{{ work_note.next_step }}</p></div>{% endif %}
     <div class="focus-session-bar">
       {% if focus_session %}
         <span class="focus-running">{{ icon('sun', 15) }}Занятие идёт</span>
-        <label class="focus-timer-toggle"><input type="checkbox" data-show-timer>Показать время</label>
-        <output data-focus-timer data-started-at="{{ focus_session.started_at|utc_iso }}" hidden aria-label="Время с начала занятия"></output>
+        <label class="focus-timer-toggle"><input type="checkbox" data-show-timer{% if preferences.focus_timer %} checked{% endif %}>Показать время</label>
+        <output data-focus-timer data-started-at="{{ focus_session.started_at|utc_iso }}"{% if not preferences.focus_timer %} hidden{% endif %} aria-label="Время с начала занятия"></output>
       {% elif other_session %}
         <div><p>У тебя уже идёт другое занятие.</p><a class="quiet-link" href="/focus/{{ other_session.item_id }}">Вернуться к нему</a>
           <form method="post" action="/focus/leave"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button">Закрыть предыдущее занятие</button></form></div>

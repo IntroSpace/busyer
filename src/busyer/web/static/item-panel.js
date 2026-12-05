@@ -131,14 +131,15 @@ if (panel) {
       return;
     }
     if ((panel.open && panel.querySelector('[data-item-form]')) || event.target.closest('[data-work-form]') || editing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const delta = window.BusyerShortcuts.navigationDelta(event);
+    if (!delta) return;
     if (!panel.open) {
       const focusedLink = event.target.closest('a[data-item-preview]');
       if (!focusedLink) return;
       selectedUrl = focusedLink.href;
     }
     event.preventDefault();
-    move(event.key === 'ArrowDown' ? 1 : -1);
+    move(delta);
   });
   document.addEventListener('click', event => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

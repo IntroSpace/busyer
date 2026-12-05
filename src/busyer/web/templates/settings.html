@@ -1,22 +1,36 @@
 {% extends 'base.html' %}
+{% from 'settings/controls.html' import toggle, select, number with context %}
 {% block title %}Настройки — Busyer{% endblock %}
 {% block content %}
-<div class="page-width settings-page">
+<div class="page-width settings-page" data-settings-page data-initial-section="{{ initial_section }}" data-revisits-enabled="{{ features.revisits|lower }}" data-default-preferences="{{ default_preferences.model_dump_json() }}">
   <div class="page-heading"><div><h1>Настройки<span class="accent">.</span></h1><p class="muted">Устрой пространство под себя.</p></div></div>
-  <section class="panel appearance-settings" aria-labelledby="appearance-title">
-    <h2 id="appearance-title">Внешний вид</h2>
-    <fieldset class="theme-options" data-theme-controls aria-describedby="theme-hint" disabled>
-      <legend>Тема интерфейса</legend>
-      {% for value, label, symbol, hint in [('system', 'Система', 'system', 'Как на устройстве'), ('light', 'Светлая', 'sun', 'Светлые поверхности'), ('dark', 'Тёмная', 'moon', 'Мягкий тёмный фон')] %}
-      <label class="theme-option">
-        <input type="radio" name="theme" value="{{ value }}" data-theme-option{% if value == 'system' %} checked{% endif %}>
-        <span>{{ icon(symbol, 21) }}<strong>{{ label }}</strong><small>{{ hint }}</small></span>
-      </label>
-      {% endfor %}
-    </fieldset>
-    <p class="hint" id="theme-hint">Применяется сразу и запоминается в этом браузере. На другом устройстве тему можно выбрать отдельно.</p>
-    <p class="theme-status" data-theme-status role="status"></p>
-    <noscript><p class="hint">Без JavaScript тема следует настройке системы. Для ручного выбора включи JavaScript.</p></noscript>
-  </section>
+  {% if error %}<div class="error-message" role="alert">{{ error }} <a href="/settings">Загрузить сохранённые настройки</a></div>{% endif %}
+  {% if saved %}<div class="notice" role="status">Настройки сохранены.</div>{% endif %}
+  <div class="settings-layout">
+    <nav class="settings-nav" aria-label="Разделы настроек">{% for key, label in preference_groups.items() %}<a href="#{{ key }}" data-settings-tab="{{ key }}">{{ label }}</a>{% endfor %}</nav>
+    <div class="settings-content">
+      <form method="post" action="/settings/preferences" data-preferences-form data-unsaved-error="{{ preferences_error|default(false)|lower }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="expected_version" value="{{ preferences_version }}">
+        <input type="hidden" name="section" value="appearance" data-settings-current>
+        {% for key in ['appearance', 'navigation', 'defaults', 'revisits', 'focus', 'shortcuts'] %}
+        <section class="panel settings-section" id="{{ key }}" data-settings-section aria-labelledby="settings-{{ key }}">
+          <h2 id="settings-{{ key }}">{{ preference_groups[key] }}</h2>
+          {% include 'settings/' ~ key ~ '.html' %}
+        </section>
+        {% endfor %}
+        <div class="settings-actions" data-settings-actions>
+          <span data-preferences-status role="status">Изменения применятся после сохранения.</span>
+          <div><button class="text-button" type="button" data-preferences-reset disabled title="Сбросить личные настройки. Тема браузера и функции установки сохранятся.">Вернуть стандартные</button><button class="button" type="submit">Сохранить настройки</button></div>
+        </div>
+      </form>
+      <section class="panel settings-section" id="features" data-settings-section aria-labelledby="settings-features">
+        <h2 id="settings-features">Функции установки</h2>
+        {% include 'settings/features.html' %}
+      </section>
+    </div>
+  </div>
+  <noscript><p class="hint">Без JavaScript все группы показаны подряд. Сохранение работает; живое превью и ручной выбор темы требуют JavaScript.</p></noscript>
 </div>
+<script src="{{ url_for('static', path='settings.js') }}?v={{ asset_version('settings.js') }}" defer></script>
 {% endblock %}
