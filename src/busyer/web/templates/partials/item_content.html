@@ -22,6 +22,7 @@
   {% else %}<p class="muted record-empty-note">Контекст пока не добавлен.</p>{% endif %}
   {% if source_item %}<div class="source-reference"><small>Из материала</small><a href="/items/{{ source_item.id }}">{{ icon('link', 15) }}{{ source_item.title }}</a></div>{% endif %}
   {% if related_tasks %}<details class="record-options"><summary>Задачи по материалу · {{ related_tasks|length }}</summary><div class="related-tasks">{% for task in related_tasks %}<a href="/items/{{ task.id }}">{{ icon('task', 15) }}{{ task.title }}</a>{% endfor %}</div></details>{% endif %}
+  {% include 'partials/checklist.html' %}
   <section class="resume-card">
     <div data-resume-summary{% if not work_note or not work_note.next_step %} hidden{% endif %}><small>На чём остановился</small><p class="note-content" data-resume-text>{{ work_note.next_step if work_note else '' }}</p></div>
     <details class="work-notes-details"><summary>Мои заметки и следующий шаг</summary>{% include 'partials/work_notes.html' %}{% include 'partials/work_history.html' %}</details>

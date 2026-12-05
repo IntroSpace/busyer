@@ -1,0 +1,40 @@
+{% from 'icons.html' import icon %}
+{% if item.kind == 'task' and (editable or (checklist and checklist.entries)) %}
+{% set entries = checklist.entries if checklist else [] %}
+{% macro fields(action, entry=none) %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="expected_version" value="{{ checklist.version if checklist else 0 }}">
+  <input type="hidden" name="operation" value="{{ action }}">
+  {% if entry %}<input type="hidden" name="entry_id" value="{{ entry.id }}">{% endif %}
+{% endmacro %}
+<section class="task-checklist" data-checklist id="checklist">
+  <details{% if active_page == 'focus' and entries %} open{% endif %}>
+    <summary>Шаги {% if entries %}<span>{{ entries|selectattr('done')|list|length }} / {{ entries|length }}</span>{% else %}<span>Добавить чек-лист</span>{% endif %}</summary>
+    <ul class="checklist-entries">
+      {% for entry in entries %}<li data-checklist-entry="{{ entry.id }}" class="{{ 'is-done' if entry.done else '' }}">
+        {% if editable %}
+          <form method="post" action="/items/{{ item.id }}/checklist" class="checklist-toggle">{{ fields('toggle', entry) }}
+            <input type="checkbox" name="done" value="yes"{% if entry.done %} checked{% endif %} data-auto-submit aria-label="Выполнено: {{ entry.title }}">
+            <button type="submit" class="text-button checklist-fallback">Применить</button>
+          </form>
+          <details class="checklist-rename"><summary title="Изменить шаг">{{ entry.title }}</summary>
+            <form method="post" action="/items/{{ item.id }}/checklist">{{ fields('rename', entry) }}
+              <input name="title" value="{{ entry.title }}" required maxlength="200" aria-label="Название шага">
+              <button type="submit" class="text-button">Сохранить</button>
+            </form>
+          </details>
+          <form method="post" action="/items/{{ item.id }}/checklist">{{ fields('remove', entry) }}<button type="submit" class="icon-button" aria-label="Удалить шаг: {{ entry.title }}" title="Удалить шаг">{{ icon('close', 14) }}</button></form>
+        {% else %}<input type="checkbox" disabled{% if entry.done %} checked{% endif %} aria-label="Выполнено: {{ entry.title }}"><span class="checklist-label">{{ entry.title }}</span>{% endif %}
+      </li>{% endfor %}
+    </ul>
+    {% if editable %}
+      <form method="post" action="/items/{{ item.id }}/checklist" class="checklist-add">{{ fields('add') }}
+        <input name="title" placeholder="Следующий пункт…" aria-label="Новый шаг" required maxlength="200" data-checklist-add>
+        <button type="submit" class="icon-button" aria-label="Добавить шаг">{{ icon('plus', 17) }}</button>
+      </form>
+      <small class="hint">Отметки сохраняются отдельно. Все шаги выполнены? Заверши задачу, когда будешь готов.</small>
+    {% endif %}
+    <p data-checklist-status role="status" class="hint"></p>
+  </details>
+</section>
+{% endif %}

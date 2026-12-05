@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v={{ asset_version('workspace.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='focus.css') }}?v={{ asset_version('focus.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='settings.css') }}?v={{ asset_version('settings.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='task-tools.css') }}?v={{ asset_version('task-tools.css') }}">
+    <script type="module" src="{{ url_for('static', path='checklists.js') }}?v={{ asset_version('checklists.js') }}"></script>
     <script src="{{ url_for('static', path='shortcuts.js') }}?v={{ asset_version('shortcuts.js') }}" defer></script>
     <script type="module" src="{{ url_for('static', path='work-notes.js') }}?v={{ asset_version('work-notes.js') }}"></script>
     {% if focus_mode|default(false) %}<script src="{{ url_for('static', path='focus.js') }}?v={{ asset_version('focus.js') }}" defer></script>{% endif %}

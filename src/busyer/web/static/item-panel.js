@@ -158,6 +158,7 @@ if (panel) {
   panel.addEventListener('submit', async event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') return;
+    if (form.closest('[data-checklist]')) return;
     if (form.action.endsWith('/state') || form.matches('[data-preview-refresh], [data-work-form]')) return;
     event.preventDefault();
     const recordUrl = selectedUrl;

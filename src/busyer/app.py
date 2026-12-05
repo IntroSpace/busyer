@@ -24,6 +24,7 @@ from busyer.core.errors import (
 from busyer.modules.accounts.routes import router as accounts_router
 from busyer.modules.administration.routes import router as admin_router
 from busyer.modules.capture.routes import router as capture_router
+from busyer.modules.checklists.routes import router as checklists_router
 from busyer.modules.focus.routes import router as focus_router
 from busyer.modules.library.routes import router as library_router
 from busyer.modules.planning.routes import router as planning_router
@@ -59,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(library_router)
     app.include_router(planning_router)
     app.include_router(focus_router)
+    app.include_router(checklists_router)
     app.include_router(projects_router)
     app.include_router(revisits_router)
     app.include_router(previews_router)

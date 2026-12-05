@@ -2,6 +2,7 @@
 
 from busyer.core.audit import AuditEvent
 from busyer.modules.accounts.models import LoginSession, User
+from busyer.modules.checklists.models import TaskChecklist
 from busyer.modules.focus.models import FocusSession, WorkNote
 from busyer.modules.library.models import ArchiveUndo, Item, ItemSource, Resource
 from busyer.modules.planning.models import AvailabilityWindow, TimeBlock
@@ -14,6 +15,7 @@ __all__ = [
     "User",
     "LoginSession",
     "Item",
+    "TaskChecklist",
     "Resource",
     "ArchiveUndo",
     "ItemSource",

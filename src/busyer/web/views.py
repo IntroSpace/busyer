@@ -51,6 +51,7 @@ templates.env.globals.update(
         "user.password_changed": "Изменён пароль",
         "user.login": "Вход в пространство",
         "item.created": "Создана запись",
+        "checklist.updated": "Изменены шаги задачи",
         "item.updated": "Изменена запись",
         "item.inbox": "Запись возвращена в работу",
         "item.done": "Запись завершена",

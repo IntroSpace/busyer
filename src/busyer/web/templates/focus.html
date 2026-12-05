@@ -34,6 +34,7 @@
         <small>Без спешки. Таймер можно оставить скрытым.</small>
       {% else %}<small>Запись завершена или в архиве. Заметки доступны; для нового занятия верни её в работу.</small>{% endif %}
     </div>
+    {% include 'partials/checklist.html' %}
     <section class="focus-notebook" aria-label="Личные заметки к занятию">
       <div class="focus-notebook-heading"><h2>Твои заметки</h2><span>Чтобы легко продолжить</span></div>
       {% include 'partials/work_notes.html' %}

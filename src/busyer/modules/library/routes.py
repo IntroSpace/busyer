@@ -202,6 +202,7 @@ def detail(
         source_item=source,
         related_tasks=related_tasks,
         work_note=work["work_note"],
+        checklist=work["checklist"],
         work_form=work["work_form"],
         work_history=work["work_history"],
         project=project,

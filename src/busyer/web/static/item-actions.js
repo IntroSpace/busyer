@@ -27,6 +27,7 @@ if (notice) {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !/^\/items\/[0-9a-f-]{36}\/state$/.test(new URL(form.action).pathname)) return;
     event.preventDefault();
+    if (!document.dispatchEvent(new Event('busyer:before-panel-change', {cancelable: true}))) return;
     try {
       const response = await postForm(form);
       if (!response.ok) throw new Error(await responseError(response));
