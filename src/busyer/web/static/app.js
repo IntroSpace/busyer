@@ -20,11 +20,22 @@ document.querySelectorAll('dialog').forEach(dialog => {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
 });
+// Горячие клавиши не включают рамку Tab-навигации на уже выбранном элементе.
+const shortcutNavigation = document.documentElement;
+document.addEventListener('pointerdown', () => shortcutNavigation.removeAttribute('data-shortcut-navigation'));
 document.addEventListener('keydown', event => {
-  const editing = event.target.closest('input, textarea, select, [contenteditable="true"]');
-  if (event.key.toLowerCase() === 'n' && !editing && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('dialog[open]')) {
+  if (event.key === 'Tab') shortcutNavigation.removeAttribute('data-shortcut-navigation');
+  const editing = event.target.closest('input, textarea, select, [contenteditable="true"], [role="separator"]');
+  if (editing || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (['ArrowUp', 'ArrowDown'].includes(event.key)) shortcutNavigation.setAttribute('data-shortcut-navigation', '');
+  const newItem = event.code === 'KeyN' || ['n', 'т'].includes(event.key.toLowerCase());
+  if (newItem && !event.repeat && !document.querySelector('dialog[open]')) {
     const link = document.querySelector('[data-new]');
-    if (link) { event.preventDefault(); link.click(); }
+    if (link) {
+      event.preventDefault();
+      shortcutNavigation.setAttribute('data-shortcut-navigation', '');
+      link.click();
+    }
   }
 });
 document.addEventListener('click', async event => {

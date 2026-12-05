@@ -51,6 +51,11 @@ svg {
   outline: 3px solid #ecad87;
   outline-offset: 3px;
 }
+.workspace:focus-visible,
+dialog:focus-visible,
+:root[data-shortcut-navigation] :focus-visible:not(input, textarea, select, [contenteditable="true"]) {
+  outline: none;
+}
 button, a, input, textarea, select {
   transition: background .15s, border-color .15s;
 }
@@ -837,10 +842,6 @@ textarea {
 }
 .full-width {
   width: 100%;
-}
-.timezone-label {
-  color: #a1a5ae;
-  font-size: .8125rem;
 }
 .plan-toolbar {
   display: flex;

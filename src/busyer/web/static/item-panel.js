@@ -119,7 +119,7 @@ if (panel) {
   narrowScreen.addEventListener('change', syncPanelMode);
   document.addEventListener('close', event => { if (event.target !== panel) syncPanelMode(); }, true);
   document.addEventListener('keydown', event => {
-    if (event.defaultPrevented || document.querySelector('dialog:modal:not(.item-panel)')) return;
+    if (event.defaultPrevented || event.isComposing || document.querySelector('dialog:modal:not(.item-panel)')) return;
     const editing = event.target.closest('input, textarea, select, [contenteditable="true"], [role="separator"]');
     if (event.key === 'Escape' && panel.open) { event.preventDefault(); closePanel(); return; }
     if (editing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
