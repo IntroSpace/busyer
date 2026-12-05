@@ -46,23 +46,6 @@ document.addEventListener('invalid', event => {
 document.querySelectorAll('[data-back]').forEach(button => {
   button.addEventListener('click', () => { if (history.length > 1) history.back(); else location.assign('/'); });
 });
-const itemForm = document.querySelector('[data-item-form]');
-if (itemForm) {
-  function updateFields() {
-    const kind = itemForm.querySelector('input[type="hidden"][name="kind"]')?.value || itemForm.querySelector('input[name="kind"]:checked')?.value;
-    const urlField = itemForm.querySelector('[data-url-field]');
-    const dueField = itemForm.querySelector('[data-due-field]');
-    urlField.hidden = kind !== 'resource';
-    urlField.querySelector('input').disabled = kind !== 'resource';
-    urlField.querySelector('input').required = kind === 'resource';
-    itemForm.querySelector('[data-url-hint]').hidden = kind !== 'resource';
-    dueField.hidden = kind !== 'task';
-    dueField.querySelector('input').disabled = kind !== 'task';
-    itemForm.querySelector('[name="title"]').required = kind !== 'resource';
-  }
-  itemForm.querySelectorAll('input[name="kind"]').forEach(input => input.addEventListener('change', updateFields));
-  updateFields();
-}
 document.addEventListener('submit', event => {
   const form = event.target;
   if (form.method.toLowerCase() !== 'post') return;

@@ -13,11 +13,13 @@
     <script src="{{ url_for('static', path='app.js') }}?v={{ asset_version('app.js') }}" defer>
     </script>
     <script src="{{ url_for('static', path='capture.js') }}?v={{ asset_version('capture.js') }}" defer></script>
-    <script src="{{ url_for('static', path='item-panel.js') }}?v={{ asset_version('item-panel.js') }}" defer></script>
-    <script src="{{ url_for('static', path='preview-status.js') }}?v={{ asset_version('preview-status.js') }}" defer></script>
+    <script type="module" src="{{ url_for('static', path='item-panel.js') }}?v={{ asset_version('item-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', path='item-actions.js') }}?v={{ asset_version('item-actions.js') }}"></script>
+    <script type="module" src="{{ url_for('static', path='panel-resize.js') }}?v={{ asset_version('panel-resize.js') }}"></script>
+    <script type="module" src="{{ url_for('static', path='preview-status.js') }}?v={{ asset_version('preview-status.js') }}"></script>
     <script src="{{ url_for('static', path='image-preview.js') }}?v={{ asset_version('image-preview.js') }}" defer></script>
   </head>
-  <body>
+  <body{% if user %} data-draft-owner="{{ settings.edition }}:{{ user.id }}"{% endif %}>
     <a class="skip-link" href="#content">Перейти к содержимому</a>
     {% if user %}
       <div class="app-shell">
@@ -96,11 +98,17 @@
               {% block content %}{% endblock %}
             </main>
             <dialog class="item-panel" id="item-panel" aria-labelledby="item-panel-title">
+              <div class="panel-resize-handle" data-panel-resize role="separator" tabindex="0" aria-label="Ширина панели просмотра" aria-orientation="vertical" aria-controls="item-panel" aria-valuemin="340" aria-valuemax="640" aria-valuenow="390" title="Потяни границу; двойной клик вернёт стандартную ширину"></div>
               <header class="item-panel-header">
-                <h2 id="item-panel-title">Запись</h2>
+                <div class="panel-navigation">
+                  <h2 id="item-panel-title">Запись</h2>
+                  <span class="panel-position" data-panel-position aria-live="polite"></span>
+                  <button class="icon-button" type="button" data-panel-previous aria-label="Предыдущая запись" title="Предыдущая запись · ↑" disabled>{{ icon('up', 17) }}</button>
+                  <button class="icon-button" type="button" data-panel-next aria-label="Следующая запись" title="Следующая запись · ↓" disabled>{{ icon('down', 17) }}</button>
+                </div>
                 <div class="panel-header-actions">
                   <a class="icon-button" data-panel-permalink aria-label="Открыть запись отдельно" title="Открыть отдельно">{{ icon('external', 18) }}</a>
-                  <button class="icon-button" type="button" data-close-panel aria-label="Закрыть запись">{{ icon('close', 20) }}</button>
+                  <button class="icon-button" type="button" data-close-panel aria-label="Закрыть запись" autofocus>{{ icon('close', 20) }}</button>
                 </div>
               </header>
               <div class="item-panel-content" data-panel-content aria-live="polite"></div>
@@ -139,6 +147,7 @@
           <p>
             <strong>Вернись к результату.</strong> Отмечай завершённые занятия и записи. Лишнее отправляй в архив — его можно восстановить.
           </p>
+          <p><strong>Перебирай находки.</strong> В открытой панели переключай записи клавишами ↑ и ↓. При наборе текста они работают как обычно. Ширину панели на компьютере можно менять за левую границу.</p>
           {% if enterprise %}
             <p class="muted">Общие записи доступны всем участникам. Их меняет автор или администратор. Администратор также может курировать личные записи сотрудников; действия записываются в журнал.</p>
           {% endif %}
@@ -150,5 +159,9 @@
       </main>
     {% endif %}
     <div id="toast" class="toast" role="status" hidden></div>
+    {% if user %}<div class="archive-notice" data-archive-notice hidden>
+      <span data-archive-message role="status"></span>
+      <button class="text-button" type="button" data-undo-archive hidden>Отменить</button>
+    </div>{% endif %}
   </body>
 </html>

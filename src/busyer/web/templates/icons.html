@@ -8,7 +8,11 @@
        stroke-linecap="round"
        stroke-linejoin="round"
        aria-hidden="true">
-    {% if name == "plus" %}
+    {% if name == "up" %}
+      <path d="m6 15 6-6 6 6" />
+    {% elif name == "down" %}
+      <path d="m6 9 6 6 6-6" />
+    {% elif name == "plus" %}
       <path d="M12 5v14M5 12h14" />
     {% elif name == "inbox" %}
       <path d="m4 5-2 9v5h20v-5l-2-9Z" />

@@ -8,7 +8,7 @@
 }
 
 .workspace-layout.panel-open {
-  grid-template-columns: minmax(0, 1fr) 390px;
+  grid-template-columns: minmax(0, 1fr) var(--panel-width, 390px);
 }
 
 .sidebar-bottom {
@@ -160,7 +160,7 @@ summary {
 
 /* На большом экране панель занимает колонку, на узком — нативный modal dialog. */
 dialog.item-panel {
-  position: static;
+  position: relative;
   width: auto;
   height: 100%;
   min-height: 0;
@@ -227,6 +227,7 @@ dialog.item-panel[open] {
 
 .record-content .resource-cover {
   width: 100%;
+  aspect-ratio: 16 / 9;
   max-height: none;
   object-fit: contain;
   margin: 0 0 12px;
@@ -786,3 +787,125 @@ dialog.image-preview[open] {
     margin: 18px 10px 5px;
   }
 }
+
+.panel-navigation {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.panel-position {
+  color: var(--muted);
+  font-size: .75rem;
+  white-space: nowrap;
+  margin-inline: 5px;
+}
+.panel-navigation .icon-button {
+  width: 28px;
+  height: 30px;
+}
+.panel-navigation .icon-button:disabled {
+  opacity: .3;
+  cursor: default;
+}
+.panel-resize-handle {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+.panel-resize-handle:hover, .panel-resize-handle:focus-visible,
+.panel-resizing .panel-resize-handle {
+  background: var(--accent-soft);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.panel-resizing, .panel-resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+.panel-editor h2 {
+  font-size: 1.15rem;
+  margin: 0 0 20px;
+}
+.panel-editor .editor-form {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.panel-editor .kind-picker { display: none; }
+.panel-editor .form-row { grid-template-columns: 1fr; gap: 0; }
+.panel-editor .form-actions { gap: 8px; flex-wrap: wrap; }
+.panel-editor .field { margin-bottom: 16px; }
+.panel-editor textarea { min-height: 120px; }
+.draft-notice {
+  color: var(--muted);
+  font-size: .8125rem;
+  margin-block: 12px;
+}
+.draft-notice .text-button {
+  font-size: inherit;
+  margin-left: 8px;
+}
+.archive-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 32px #25283120;
+  font-size: .875rem;
+}
+.archive-notice[hidden], .draft-notice[hidden] { display: none; }
+@media (max-width: 1100px) {
+  .panel-resize-handle { display: none; }
+}
+
+.preview-toolbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: .75rem;
+  margin: -4px 0 12px;
+}
+.preview-toolbar .text-button {
+  font-size: .75rem;
+  color: var(--muted);
+  padding: 2px 0;
+}
+.preview-toolbar .text-button:hover { color: var(--accent); }
+.preview-toolbar .text-button:disabled { opacity: .5; cursor: default; }
+
+/* Подсказки к базовым полям уже есть в полном редакторе; панель остаётся короткой. */
+.panel-editor .field > small { display: none; }
+.panel-editor details .field > small { display: block; }
+
+.preview-state {
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.preview-state:disabled { opacity: 1; cursor: default; text-decoration: none; }
+.preview-error { margin: 0 0 12px; font-size: .8125rem; }
+.preview-error[hidden] { display: none; }
