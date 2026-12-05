@@ -1,14 +1,9 @@
-/* Спокойное занятие: один стол, мягкий контраст, без навигации и карточек библиотеки. */
+/* Та же светлая палитра, слегка в тени. Текст и оранжевый акцент остаются привычными. */
 .focus-mode {
-  color-scheme: dark;
-  --page: #23262b;
-  --surface: #2b2e34;
-  --ink: #e8e7e3;
-  --muted: #b0b1b5;
-  --line: #41434a;
-  --accent: #e0a17b;
-  --accent-hover: #edb38f;
-  --accent-soft: #3a302b;
+  --page: #e9ebee;
+  --surface: #f4f5f7;
+  --muted: #626b77;
+  --line: #d7dbe1;
   background: var(--page);
 }
 .focus-page { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -24,7 +19,7 @@
 .focus-context { border-block: 1px solid var(--line); margin-block: 20px; padding-block: 15px; color: var(--muted); }
 .focus-context summary { cursor: pointer; font-size: .85rem; }
 .focus-context .note-content { color: var(--ink); margin-top: 16px; font-size: .95rem; line-height: 1.8; }
-.focus-resume { border-left: 2px solid #a87d60; padding: 2px 0 2px 18px; margin: 24px 0; }
+.focus-resume { border-left: 2px solid var(--accent); padding: 2px 0 2px 18px; margin: 24px 0; }
 .focus-resume small { color: var(--muted); }
 .focus-resume p { margin: 8px 0; }
 .focus-session-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 20px 0; min-height: 42px; }
@@ -37,20 +32,14 @@
 .focus-notebook-heading { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
 .focus-notebook-heading h2 { font-size: 1rem; margin: 0; font-weight: 600; }
 .focus-notebook-heading span { font-size: .75rem; color: var(--muted); }
-.focus-mode textarea { background: #26292e; border-color: #494b52; color: var(--ink); font-size: .95rem; line-height: 1.75; padding: 12px 14px; resize: vertical; min-height: 100px; }
+.focus-mode textarea { background: #fafbfc; border-color: var(--line); font-size: .95rem; line-height: 1.75; padding: 12px 14px; resize: vertical; min-height: 100px; }
 .focus-mode textarea[name=next_step] { min-height: 80px; }
-.focus-mode textarea::placeholder { color: #a1a1a7; }
-.focus-mode .field label { color: #c9c8c6; font-weight: 450; font-size: .8rem; }
-.focus-mode .button { background: #d79a74; color: #24211f; border-color: #d79a74; box-shadow: none; }
-.focus-mode .button:hover { background: #e5ab86; border-color: #e5ab86; }
-.focus-mode .button-secondary { background: #33363c; color: var(--ink); border-color: #55565e; }
-.focus-mode .button-secondary:hover { background: #40434a; border-color: #777780; }
+.focus-mode textarea::placeholder { color: var(--muted); }
+.focus-mode .field label { color: var(--muted); font-weight: 450; font-size: .8rem; }
 .focus-mode .quiet-link, .focus-mode .text-button { color: var(--accent); }
-.focus-mode :focus-visible { outline-color: #d8a788; }
-.focus-mode .error-message { background: #453033; color: #ffd1d1; border-color: #80515b; }
 .focus-finish { display: grid; justify-items: start; gap: 14px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); }
 .focus-finish small { color: var(--muted); font-size: .75rem; }
-.focus-footer { text-align: center; color: #b0b1b5; font-size: .75rem; padding: 12px 24px 28px; margin-top: auto; }
+.focus-footer { text-align: center; color: var(--muted); font-size: .75rem; padding: 12px 24px 28px; margin-top: auto; }
 .work-notes .field { margin-bottom: 18px; }
 .work-save-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .work-save-row small { font-size: .75rem; color: var(--muted); }

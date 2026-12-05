@@ -83,7 +83,7 @@ Published 2026.1.1 images do not contain them yet.
   Up to three suitable items are suggested. Activity defaults follow the item type
   and can be overridden in item settings. Starting uses an available window or creates
   a new one, checking overlaps and rounding the start to the next minute.
-- **Focus view:** a quiet, dimmed page with one item, its source, context, and work notes.
+- **Focus view:** a light, gently shaded page with one item, its source, context, and work notes.
   The optional timer starts hidden. One session can be active per user; leaving the page
   does not finish it. Finishing saves a note snapshot without completing the item.
   A linked calendar activity that has started can optionally be completed as well.
