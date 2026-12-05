@@ -194,6 +194,7 @@ def write_item(
     item.visibility = data.visibility
     item.estimated_minutes = data.estimated_minutes
     item.priority = data.priority
+    item.activity = data.activity
     item.due_date = data.due_date
     if data.kind == "resource":
         if item.resource is None:
@@ -309,6 +310,7 @@ def item_to_schema(item: Item) -> ItemRead:
         visibility=item.visibility,
         estimated_minutes=item.estimated_minutes,
         priority=item.priority,
+        activity=item.activity,
         due_date=item.due_date,
         url=item.resource.url if item.resource else None,
         preview_description=item.resource.description if item.resource else None,

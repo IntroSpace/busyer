@@ -61,6 +61,14 @@
         </select><small>Проект объединяет записи одного автора. Для общей подборки выбери общий доступ.</small>
         {% if item and item.project_entry %}<small>Смена проекта удалит отметки прохождения этой записи в прежней подборке.</small>{% endif %}
       </div>
+      <div class="field">
+        <label for="item-activity">Какое это занятие</label>
+        <select id="item-activity" name="activity">
+          {% for value, label in [('auto', 'По типу записи'), ('read', 'Почитать'), ('build', 'Попрактиковаться'), ('organize', 'Разобрать и обдумать')] %}
+          <option value="{{ value }}"{% if form.get('activity', 'auto') == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select><small>Помогает выбрать дело, когда появилось немного времени.</small>
+      </div>
       <div class="form-row">
         <div class="field">
           <label for="item-minutes">Сколько времени нужно, мин</label>

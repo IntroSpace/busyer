@@ -4,7 +4,7 @@ import {setupItemForms, updateItemFields} from './item-form.js';
 const owner = document.body.dataset.draftOwner;
 const prefix = `busyer.draft.v1:${owner}:`;
 const lifetime = 7 * 86400000;
-const fields = ['kind', 'title', 'note', 'url', 'estimated_minutes', 'priority', 'project_id', 'due_date', 'visibility', 'source_item_id'];
+const fields = ['kind', 'title', 'note', 'url', 'estimated_minutes', 'priority', 'project_id', 'due_date', 'visibility', 'source_item_id', 'activity'];
 const initialized = new WeakSet();
 const dirtyWithoutStorage = new Set();
 let submittingForm;
@@ -20,6 +20,7 @@ function read(key) {
       localStorage.removeItem(prefix + key);
       return null;
     }
+    if (draft.values && draft.values.activity === undefined) draft.values.activity = 'auto';
     if (draft.values && draft.values.source_item_id === undefined) draft.values.source_item_id = '';
     if (!draft.values || fields.some(name => typeof draft.values[name] !== 'string' || draft.values[name].length > 20000)) {
       localStorage.removeItem(prefix + key);

@@ -1,5 +1,5 @@
 {% from 'icons.html' import icon %}
-{% set new_shortcut = active_page in ['library', 'plan', 'projects', 'revisit', 'capture'] and not disable_new_shortcut|default(false) %}
+{% set new_shortcut = active_page in ['library', 'plan', 'projects', 'revisit', 'capture', 'available'] and not disable_new_shortcut|default(false) %}
 <!DOCTYPE html>
 <html lang="ru">
   <head>
@@ -41,6 +41,7 @@
                href="/">{{ icon("inbox") }}Моя библиотека</a>
             <a class="nav-link {% if active_page == 'plan' %}active{% endif %}"
                href="/plan">{{ icon("calendar") }}План дня</a>
+            <a class="nav-link {% if active_page == 'available' %}active{% endif %}" href="/available">{{ icon('sun') }}Есть время</a>
             <a class="nav-link {% if active_page == 'capture' %}active{% endif %}" href="/capture/setup">{{ icon('link') }}Из браузера</a>
             <a class="nav-link {% if active_page == 'revisit' %}active{% endif %}" href="/revisit">{{ icon('spark') }}Находки</a>
             <a class="nav-link {% if active_page == 'projects' %}active{% endif %}" href="/projects">{{ icon('layers') }}Проекты</a>
@@ -87,7 +88,7 @@
           <header class="topbar">
             <div class="breadcrumb">
               {{ icon('layers', 18) }}<span>
-              {% if active_page == "plan" %}Планирование{% elif active_page == "admin" %}Управление компанией{% elif active_page == "account" %}Аккаунт{% elif active_page == "projects" %}Проекты{% elif active_page == "revisit" %}Находки{% elif active_page == "capture" %}Быстрое сохранение{% else %}Библиотека{% endif %}
+              {% if active_page == "plan" %}Планирование{% elif active_page == "admin" %}Управление компанией{% elif active_page == "account" %}Аккаунт{% elif active_page == "projects" %}Проекты{% elif active_page == "revisit" %}Находки{% elif active_page == "available" %}Есть время{% elif active_page == "capture" %}Быстрое сохранение{% else %}Библиотека{% endif %}
               </span>
             </div>
             <div class="topbar-actions">

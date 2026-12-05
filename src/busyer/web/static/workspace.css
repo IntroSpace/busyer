@@ -916,3 +916,29 @@ dialog.image-preview[open] {
 .source-reference a, .related-tasks a { display: flex; gap: 8px; align-items: baseline; overflow-wrap: anywhere; text-decoration: none; }
 .related-tasks { display: grid; gap: 12px; margin-top: 12px; }
 .create-related-task { margin-block: 0 18px; font-size: .85rem; }
+
+.available-page { max-width: 1000px; }
+.available-controls { padding-block: 4px 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.available-presets { border: 0; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.available-presets legend { font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
+.available-custom { display: grid; grid-template-columns: 100px minmax(180px, 1fr) auto; align-items: end; gap: 8px 16px; max-width: 640px; }
+.available-custom label { font-size: .75rem; color: var(--muted); grid-row: 1; }
+.available-custom input, .available-custom select, .available-custom button { grid-row: 2; }
+.available-custom input { grid-column: 1; }
+.available-custom select { grid-column: 2; }
+.available-custom button { grid-column: 3; }
+.available-choices { display: grid; gap: 12px; }
+.available-choice { background: var(--surface); padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; }
+.available-choice-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .75rem; }
+.available-choice h2 { font-size: 1.05rem; line-height: 1.5; margin: 10px 0; overflow-wrap: anywhere; }
+.available-choice h2 a { text-decoration: none; }
+.available-choice h2 a:hover { color: var(--accent); }
+.available-choice p { color: var(--muted); font-size: .85rem; margin-block: 10px 18px; overflow-wrap: anywhere; }
+.available-choice form { margin-top: 16px; }
+.available-hint { max-width: 680px; margin-top: 24px; }
+@media (max-width: 600px) {
+  .available-custom { grid-template-columns: 88px minmax(0, 1fr); gap: 8px 12px; }
+  .available-custom button { grid-row: 3; grid-column: 1 / -1; margin-top: 6px; }
+  .available-choice { padding: 18px; }
+  .available-choice .button { width: 100%; white-space: normal; }
+}

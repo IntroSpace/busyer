@@ -1,16 +1,17 @@
 from datetime import timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 
 from busyer.core.errors import DomainError
 from busyer.core.time import as_utc, utc_now
 from busyer.modules.focus import service
-from busyer.modules.focus.schemas import WorkNoteWrite
+from busyer.modules.focus.schemas import Activity, AvailableChoice, WorkNoteWrite
 from busyer.modules.focus.views import focus_context
-from busyer.modules.library.service import get_item
+from busyer.modules.library.models import Item
+from busyer.modules.library.service import can_read, get_item
 from busyer.modules.planning.models import TimeBlock
 from busyer.modules.revisits.service import mark_opened
 from busyer.web.dependencies import AppSettings, CurrentUser, DbSession, FormData
@@ -73,7 +74,7 @@ def start_focus(
 def leave_focus(request: Request, session: DbSession, user: CurrentUser, data: FormData):
     validate_csrf(request, data.get("csrf_token", ""))
     service.close_current_session(session, user)
-    return RedirectResponse("/", 303)
+    return RedirectResponse("/available", 303)
 
 
 def note_result(request, session, user, settings, data, item_id, focus_id=None):
@@ -146,3 +147,64 @@ def finish_focus(
     if focus is None or focus.user_id != user.id:
         raise DomainError("Занятие не найдено.", 404)
     return note_result(request, session, user, settings, data, focus.item_id, focus.id)
+
+
+@router.get("/available", include_in_schema=False)
+def available_page(
+    request: Request,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    minutes: int = Query(default=25, ge=10, le=480),
+    activity: Activity = "all",
+):
+    from busyer.modules.planning.service import candidate_query
+
+    items = list(
+        session.scalars(
+            candidate_query(user, settings.edition == "enterprise", minutes, activity).limit(3)
+        )
+    )
+    active = service.current_session(session, user)
+    unavailable_session = False
+    if active:
+        active_item = session.get(Item, active.item_id)
+        if not active_item or not can_read(user, active_item, settings.edition == "enterprise"):
+            active = None
+            unavailable_session = True
+    return render(
+        request,
+        "available.html",
+        active_page="available",
+        minutes=minutes,
+        activity=activity,
+        choices=items,
+        active_session=active,
+        unavailable_session=unavailable_session,
+    )
+
+
+@router.post("/available/{item_id}/start", include_in_schema=False)
+def available_start(
+    request: Request,
+    item_id: UUID,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    data: FormData,
+):
+
+    from busyer.modules.focus.availability import start_now
+
+    validate_csrf(request, data.get("csrf_token", ""))
+    values = AvailableChoice(minutes=data.get("minutes"), activity=data.get("activity", "all"))
+    with session.begin_nested():
+        start_now(
+            session,
+            user,
+            item_id,
+            values.minutes,
+            values.activity,
+            settings.edition == "enterprise",
+        )
+    return RedirectResponse(f"/focus/{item_id}", 303)

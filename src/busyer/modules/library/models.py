@@ -33,6 +33,9 @@ class Item(Base):
         CheckConstraint("state IN ('inbox', 'done', 'archived')", name="ck_items_state"),
         CheckConstraint("visibility IN ('private', 'shared')", name="ck_items_visibility"),
         CheckConstraint("estimated_minutes BETWEEN 5 AND 480", name="ck_items_estimate"),
+        CheckConstraint(
+            "activity IN ('auto', 'read', 'build', 'organize')", name="ck_items_activity"
+        ),
         CheckConstraint("priority BETWEEN 0 AND 2", name="ck_items_priority"),
         Index("ix_items_owner_created", "owner_id", "created_at", "id"),
         Index("ix_items_visibility_state", "visibility", "state"),
@@ -46,6 +49,7 @@ class Item(Base):
     state: Mapped[str] = mapped_column(String(20), default="inbox", server_default="inbox")
     visibility: Mapped[str] = mapped_column(String(20), default="private", server_default="private")
     estimated_minutes: Mapped[int] = mapped_column(Integer, default=25, server_default="25")
+    activity: Mapped[str] = mapped_column(String(20), default="auto", server_default="auto")
     priority: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     due_date: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(

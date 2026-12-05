@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Есть время — Busyer{% endblock %}
+{% block content %}
+<div class="available-page page-width">
+  <section class="page-heading"><div><h1>Появилось немного времени<span class="accent">?</span></h1><p class="muted">Выберем одно дело, которое сейчас поместится.</p></div></section>
+  {% if active_session %}<div class="info-strip">У тебя уже идёт занятие. <a href="/focus/{{ active_session.item_id }}">Продолжить его →</a></div>{% endif %}
+  {% if unavailable_session %}<div class="info-strip">Предыдущее занятие связано с недоступной записью. Закрой его, чтобы начать новое.<form method="post" action="/focus/leave"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button">Закрыть предыдущее занятие</button></form></div>{% endif %}
+  <form class="available-controls" action="/available" method="get">
+    <fieldset class="available-presets"><legend>Сколько времени есть</legend>{% for value in [15, 25, 45, 60] %}<a class="button {{ 'is-current' if minutes == value else 'button-secondary' }}" href="/available?minutes={{ value }}&amp;activity={{ activity }}"{% if minutes == value %} aria-current="true"{% endif %}>{{ value }} мин</a>{% endfor %}</fieldset>
+    <div class="available-custom"><label for="available-minutes">Другое время, мин</label><input id="available-minutes" type="number" name="minutes" value="{{ minutes }}" min="10" max="480" required><label for="available-activity">Чем хочется заняться</label><select id="available-activity" name="activity">{% for value, label in [('all', 'Что угодно'), ('read', 'Почитать'), ('build', 'Попрактиковаться'), ('organize', 'Разобрать и обдумать')] %}<option value="{{ value }}"{% if value == activity %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-secondary" type="submit">Подобрать</button></div>
+  </form>
+  <p class="list-caption">До трёх вариантов · по приоритету, сроку и длительности</p>
+  <section class="available-choices" aria-label="Подходящие занятия">
+  {% for item in choices %}<article class="available-choice">
+    <div class="available-choice-meta"><span>{{ kind_labels[item.kind] }}</span><span>{{ item.estimated_minutes }} мин</span>{% if item.priority == 2 %}<span class="priority-label">Высокий приоритет</span>{% endif %}</div>
+    <h2><a href="/items/{{ item.id }}" data-item-preview aria-controls="item-panel" aria-expanded="false">{{ item.title }}</a></h2>
+    {% if item.note %}<p>{{ item.note|truncate(180, true) }}</p>{% endif %}
+    {% if active_session or unavailable_session %}<a class="quiet-link" href="/items/{{ item.id }}">Открыть запись</a>{% else %}<form method="post" action="/available/{{ item.id }}/start"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="minutes" value="{{ minutes }}"><input type="hidden" name="activity" value="{{ activity }}"><button class="button button-secondary" type="submit">Выделить время и начать</button></form>{% endif %}
+  </article>{% else %}<div class="empty-state"><h2>Подходящего дела пока нет</h2><p>Попробуй увеличить время или выбрать другой тип занятия.<br>Запланированные и завершённые записи сюда не попадают.</p><a class="quiet-link" href="/plan">Открыть план дня</a></div>{% endfor %}
+  </section>
+  <p class="hint available-hint">При старте проверим план дня. Используем свободное окно или создадим новое на выбранное время; пересечения не допускаются. Начало округляется до ближайшей следующей минуты.</p>
+</div>
+{% endblock %}

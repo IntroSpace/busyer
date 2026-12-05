@@ -49,6 +49,7 @@ def item_values(item: Item) -> dict:
         "url": item.resource.url if item.resource else "",
         "estimated_minutes": item.estimated_minutes,
         "priority": item.priority,
+        "activity": item.activity,
         "due_date": item.due_date.isoformat() if item.due_date else "",
         "visibility": item.visibility,
     }

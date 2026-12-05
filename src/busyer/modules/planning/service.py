@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import case, or_, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from busyer.core.audit import record_event
@@ -87,31 +87,38 @@ def free_gaps(
     return gaps
 
 
-def candidates(
-    session: Session, user: User, enterprise: bool = False, max_minutes: int = 480, limit: int = 30
-) -> list[Item]:
+def candidate_query(
+    user: User, enterprise: bool = False, max_minutes: int = 480, activity: str = "all"
+):
     visibility = Item.owner_id == user.id
     if enterprise:
         visibility = or_(visibility, Item.visibility == "shared")
     booked = select(TimeBlock.item_id).where(
         TimeBlock.owner_id == user.id, TimeBlock.state == "planned"
     )
-    return list(
-        session.scalars(
-            select(Item)
-            .where(
-                visibility,
-                Item.state == "inbox",
-                Item.id.not_in(booked),
-                Item.id.not_in(
-                    select(ProjectProgress.item_id).where(ProjectProgress.user_id == user.id)
-                ),
-                Item.estimated_minutes <= max_minutes,
-            )
-            .order_by(Item.priority.desc(), Item.due_date.asc().nulls_last(), Item.created_at)
-            .limit(limit)
-        )
+    statement = select(Item).where(
+        visibility,
+        Item.state == "inbox",
+        Item.id.not_in(booked),
+        Item.id.not_in(select(ProjectProgress.item_id).where(ProjectProgress.user_id == user.id)),
+        Item.estimated_minutes <= max_minutes,
     )
+    if activity != "all":
+        inferred = case(
+            (Item.kind == "resource", "read"), (Item.kind == "task", "build"), else_="organize"
+        )
+        statement = statement.where(
+            case((Item.activity == "auto", inferred), else_=Item.activity) == activity
+        )
+    return statement.order_by(
+        Item.priority.desc(), Item.due_date.asc().nulls_last(), Item.created_at, Item.id
+    )
+
+
+def candidates(
+    session: Session, user: User, enterprise: bool = False, max_minutes: int = 480, limit: int = 30
+) -> list[Item]:
+    return list(session.scalars(candidate_query(user, enterprise, max_minutes).limit(limit)))
 
 
 def book_item(

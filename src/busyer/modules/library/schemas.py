@@ -61,6 +61,7 @@ class ItemWrite(BaseModel):
     note: str = Field(default="", max_length=20000)
     url: AnyHttpUrl | None = Field(default=None, max_length=2048)
     estimated_minutes: int = Field(default=25, ge=5, le=480)
+    activity: Literal["auto", "read", "build", "organize"] = "auto"
     priority: int = Field(default=1, ge=0, le=2)
     project_id: UUID | None = None
     source_item_id: UUID | None = None
@@ -90,6 +91,7 @@ class ItemRead(BaseModel):
     state: State
     visibility: Visibility
     estimated_minutes: int
+    activity: Literal["auto", "read", "build", "organize"] = "auto"
     priority: int
     due_date: date | None
     url: str | None
