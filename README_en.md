@@ -9,9 +9,10 @@ to, estimate how much time it needs, add an available time window, and decide wh
 to work on.
 
 Busyer is a web application. The interface is currently in Russian. It needs no
-separate frontend build or external services.
+separate frontend build or cloud service accounts. Data stays in your installation;
+fetching previews requires access to public websites.
 
-![Busyer Personal library with saved resources and tasks, search, priorities, and time estimates](docs/screenshots/library.png)
+![Busyer Personal library with saved resources and tasks, search, priorities, and time estimates](docs/screenshots/library.jpg)
 
 **Save → set aside time → come back and act.** Save a Python documentation page
 with a note about why it matters, then schedule 25 minutes for a small experiment.
@@ -32,9 +33,9 @@ Fill the remaining time manually or use automatic activity selection.
 Keep the link, the reason to revisit it, and the result you want together.
 Schedule time, edit, complete, or archive the item from the same page.
 
-![Busyer item details with a saved link, context, estimated duration, and actions](docs/screenshots/item-details.png)
+![Busyer item details with a saved link, context, estimated duration, and actions](docs/screenshots/item-details.jpg)
 
-![Editing an item directly in the Busyer panel](docs/screenshots/panel-editor.png)
+![Editing an item directly in the Busyer panel](docs/screenshots/panel-editor.jpg)
 
 ![Website screenshot positioned near its heading with space above it](docs/screenshots/site-preview.jpg)
 
@@ -75,28 +76,36 @@ Use a source build to try changes before the container images are published.
 - The panel becomes a modal on narrow screens. Regular item links still work
   without JavaScript.
 - Additional item settings, project creation, and new time windows open on demand.
-- Website screenshots replace page descriptions in the list. The visible heading
-  has at least 96 px of space above it, adjusted for sticky navigation. Images are
-  stored in the database and appear after background processing.
+- Website screenshots replace page descriptions in the list. The renderer aims for
+  96 px above the heading, adjusted for sticky navigation, where the page layout
+  and scroll range allow it. Images are
+  stored in the database and appear after background processing. Styles load concurrently;
+  incomplete styling does not replace the previous screenshot. After updating Busyer,
+  use the refresh button below a preview to regenerate an older screenshot.
 - Click a screenshot to enlarge it inside Busyer. Close it with the close button,
   a backdrop click, or Escape; the item panel and list position stay in place.
 
 - Edit items directly in the panel. Validation keeps your input; a version check prevents
   overwriting a more recent edit.
 - Previous/next buttons and ArrowUp/ArrowDown navigate the current result page. Arrow keys
-  retain their normal behavior in input fields.
+  retain their normal behavior in input fields. N also works on the Russian layout (Т).
+  Shortcuts do not add a focus outline; Tab navigation keeps its visible focus. N / Т
+  also works while viewing an item, and is disabled in editors, capture forms, account
+  and administration pages, and over help or screenshot dialogs. Escape leaves editing
+  for the same item's view; another press closes the panel. Local drafts keep unsaved input.
 - Drag the panel's left edge to resize it. Double-click to reset; a focused divider supports
   Left/Right, Home, and End. The browser remembers the width.
 - An Undo button stays available for 15 seconds after archiving. It restores the previous
   state and bookings together, provided the released schedule has not changed.
 - Screenshot dates, retry, and error details live in one quiet line below the image.
-- Unsaved forms offer to restore a local draft, kept for up to 7 days per user and item.
+- Unsaved item forms offer to restore a local draft when browser storage is available,
+  kept for up to 7 days per user and item.
   Saving or signing out of Enterprise clears it. Drafts stay on this browser and device.
 
 Source installation with screenshot support:
 
 ```bash
-uv sync --extra screenshots
+uv sync --locked --extra screenshots
 uv run --extra screenshots playwright install chromium --only-shell
 ```
 
@@ -124,7 +133,9 @@ See [operations](docs/operations.md) for limits and troubleshooting.
   member has individual progress and scheduling; shared item state is unaffected.
   Administrators can also access personal company projects.
 
-An item belongs to one project by the same author. Visibility is chosen at creation.
+An item can belong to one project by the same author. Project visibility is chosen
+at creation and cannot be changed. Item visibility can be edited in Enterprise;
+remove an item from its shared collection before making it personal.
 Shared collections accept only shared items and list them in the order added.
 
 ## Features
@@ -236,7 +247,8 @@ docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/co
 Requires Python 3.13+, uv, and Docker for PostgreSQL.
 
 ```bash
-uv sync --extra screenshots
+uv sync --locked --extra screenshots
+uv run --extra screenshots playwright install chromium --only-shell
 cp .env.example .env
 docker compose up -d --wait db
 uv run --extra screenshots busyer init-db
@@ -317,11 +329,12 @@ uv run --extra screenshots busyer --version
 ```
 
 Release 2026.0.1 contains one initial migration, `2026_0_1_initial.py`, which
-creates the complete Busyer schema. Prototype migration history is not included.
+creates the Busyer schema for that release. Prototype migration history is not included.
 Even the first release needs a reproducible database setup. Add future schema
 changes as separate migrations; do not rewrite the initial migration after
 publication. Version 2026.1.0 adds separate migrations for projects, review dates,
 and previews while preserving existing items and schedules.
+Version 2026.1.1 adds separate website screenshot and archive undo migrations.
 
 Further documentation is currently in Russian:
 [architecture and extension guidelines](docs/architecture.md),
@@ -334,7 +347,22 @@ Further documentation is currently in Russian:
 uv run pytest -q
 ```
 
-By default, tests exercise Personal on SQLite. Enterprise scenarios run against
+Keyboard shortcut contexts use the built-in Node.js 22+ test runner:
+
+```bash
+node --test tests/frontend/*.test.cjs
+```
+
+No npm dependencies are needed. CI runs these checks as well.
+
+Real Chromium rendering tests use local test responses without contacting external
+websites. After installing the browser as described above, run:
+
+```bash
+BUSYER_TEST_SCREENSHOTS=1 uv run --locked --extra screenshots pytest -q tests/test_screenshots.py
+```
+
+By default, Python tests exercise Personal on SQLite. Enterprise scenarios run against
 PostgreSQL:
 
 ```bash
@@ -360,7 +388,7 @@ publishes Personal and Enterprise images to GHCR, and prepares a draft release
 with installation bundles. The repository owner publishes the draft after review.
 No manually configured token secret is needed. See the [release guide](docs/releasing.md).
 
-## Upgrading from 2026.0.1
+## Upgrading from 2026.0.1 and 2026.1.0
 
 Back up first and follow the [upgrade procedure](docs/operations.md#обновление).
 Keep the existing Compose project and volume names. Personal migrates on startup;
