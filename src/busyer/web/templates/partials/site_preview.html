@@ -1,0 +1,19 @@
+<div class="site-preview" data-site-preview data-preview-status="/items/{{ item.id }}/preview-status"{% if settings.fetch_metadata and settings.capture_screenshots %} data-preview-enabled{% endif %}>
+  {% if item.resource.screenshot_created_at %}
+    <a class="record-image-link" href="/items/{{ item.id }}/screenshot" data-image-preview aria-haspopup="dialog" aria-controls="image-preview" aria-label="Открыть превью крупнее">
+      <img class="resource-cover" src="/items/{{ item.id }}/screenshot" alt="Снимок страницы {{ item.resource.domain }}" loading="lazy">
+    </a>
+  {% endif %}
+  <div class="preview-toolbar">
+    <button class="preview-state" type="button" data-preview-label aria-expanded="false" aria-controls="preview-error-{{ item.id }}"{% if item.resource.screenshot_error %} title="{{ item.resource.screenshot_error }}"{% else %} disabled{% endif %}>
+      {% if item.resource.screenshot_error %}Не удалось обновить снимок{% elif item.resource.screenshot_created_at %}Снимок · {{ item.resource.screenshot_created_at|local_date(timezone) }}{% elif settings.fetch_metadata and settings.capture_screenshots %}Снимок ещё не создан{% else %}Загрузка снимков отключена{% endif %}
+    </button>
+    {% if editable and settings.fetch_metadata %}
+      <form method="post" action="/items/{{ item.id }}/preview" data-preview-refresh>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="text-button" type="submit" title="{% if settings.capture_screenshots %}Обновить снимок и сведения о странице{% else %}Обновить сведения о странице{% endif %}" aria-label="Обновить превью">Обновить</button>
+      </form>
+    {% endif %}
+  </div>
+  <p class="hint preview-error" data-preview-error id="preview-error-{{ item.id }}" hidden>{{ item.resource.screenshot_error or '' }}</p>
+</div>

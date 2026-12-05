@@ -6,14 +6,7 @@
   <h1 class="record-title">{{ item.title }}</h1>
   {% if project %}<a class="quiet-link record-project" href="/projects/{{ project.id }}">{{ icon('layers', 16) }}{{ project.title }}</a>{% endif %}
   {% if item.resource %}
-    {% if item.resource.screenshot_created_at %}
-      <a class="record-image-link" href="/items/{{ item.id }}/screenshot" data-image-preview aria-haspopup="dialog" aria-controls="image-preview" aria-label="Открыть превью крупнее">
-        <img class="resource-cover" src="/items/{{ item.id }}/screenshot" alt="Снимок страницы {{ item.resource.domain }}" loading="lazy">
-      </a>
-    {% endif %}
-    {% if settings.fetch_metadata and settings.capture_screenshots and not item.resource.screenshot_error and (not item.resource.screenshot_created_at or (item.resource.screenshot_checked_at and item.resource.screenshot_checked_at > item.resource.screenshot_created_at)) %}
-      <p class="hint" data-preview-pending="/items/{{ item.id }}/preview-status">{% if item.resource.screenshot_created_at %}Проверяем обновление снимка…{% else %}Проверяем готовность снимка…{% endif %}</p>
-    {% endif %}
+    {% include 'partials/site_preview.html' %}
     <div class="resource-address">
       <a href="{{ item.resource.url }}" target="_blank" rel="noopener noreferrer">{{ icon('external', 16) }}{{ item.resource.domain.removeprefix('www.') }}</a>
       <button class="icon-button" type="button" data-copy="{{ item.resource.url }}" aria-label="Скопировать ссылку">{{ icon('copy', 16) }}</button>
@@ -29,7 +22,7 @@
   {% else %}<p class="muted record-empty-note">Контекст пока не добавлен.</p>{% endif %}
   <div class="detail-actions">
     {% if item.state == 'inbox' %}<a class="button" href="/plan?item={{ item.id }}">{{ icon('calendar', 18) }}Выделить время</a>{% endif %}
-    {% if editable %}<a class="button button-secondary" href="/items/{{ item.id }}/edit">{{ icon('edit', 17) }}Изменить</a>{% endif %}
+    {% if editable %}<a class="button button-secondary" href="/items/{{ item.id }}/edit" data-panel-edit>{{ icon('edit', 17) }}Изменить</a>{% endif %}
   </div>
   <details class="record-options">
     <summary>Подробности{% if editable %} и действия{% endif %}</summary>
@@ -39,11 +32,8 @@
     </dl>
     {% if item.resource %}
       {% if item.resource.description %}<p class="preview-description">{{ item.resource.description }}</p>{% endif %}
-      {% if item.resource.screenshot_error %}<p class="hint">{{ item.resource.screenshot_error }}</p>{% endif %}
       {% if item.resource.metadata_error %}<p class="hint">{{ item.resource.metadata_error }}</p>{% endif %}
-      {% if editable and settings.fetch_metadata %}
-        <form method="post" action="/items/{{ item.id }}/preview"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button">Обновить превью</button></form>
-      {% endif %}
+
     {% endif %}
     {% if editable %}
       {% if enterprise and item.visibility == 'shared' %}<p class="hint">Завершение общей записи действует для всех. Личное прохождение отмечается в общей подборке.</p>{% endif %}
