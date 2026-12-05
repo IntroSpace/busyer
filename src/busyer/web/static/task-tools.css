@@ -16,3 +16,14 @@
 .checklist-add .icon-button { align-self: center; flex-shrink: 0; }
 [data-checklist][data-enhanced] .checklist-fallback { display: none; }
 .task-checklist .hint { display: block; font-size: 11px; line-height: 1.5; }
+
+.next-step-options { margin: 0 0 16px; }
+.next-step-options summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+.next-step-options label { display: block; font-size: 12px; margin-bottom: 6px; }
+.next-step-options input { width: 130px; max-width: 100%; }
+.next-step-options .hint { display: block; margin-top: 7px; }
+.available-step small, .focus-step-goal small, [data-resume-duration] { display: block; font-size: 11px; color: var(--muted); }
+.focus-step-goal { margin-top: 16px; border-left: 2px solid var(--accent); padding-left: 14px; }
+.focus-step-goal p { margin: 6px 0 0; }
+.focus-mode .task-checklist { border-color: var(--focus-line); }
+.focus-mode .checklist-add input, .focus-mode .checklist-rename input { background: var(--focus-field); }

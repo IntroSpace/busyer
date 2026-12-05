@@ -1,7 +1,17 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, Text, Uuid, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from busyer.core.database import Base
@@ -16,6 +26,8 @@ class WorkNote(Base):
     item_id: Mapped[UUID] = mapped_column(ForeignKey("items.id"), primary_key=True)
     body: Mapped[str] = mapped_column(Text, default="")
     next_step: Mapped[str] = mapped_column(Text, default="")
+    position: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    next_step_minutes: Mapped[int | None] = mapped_column(Integer)
     version: Mapped[int] = mapped_column(Integer, default=1)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
@@ -40,6 +52,8 @@ class FocusSession(Base):
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     item_id: Mapped[UUID] = mapped_column(ForeignKey("items.id"))
+    goal_minutes: Mapped[int | None] = mapped_column(Integer)
+    goal: Mapped[str] = mapped_column(Text, default="", server_default="")
     booking_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("time_blocks.id", ondelete="SET NULL")
     )

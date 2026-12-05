@@ -8,9 +8,22 @@
     <textarea id="work-body-{{ item.id }}" name="body" rows="{{ 4 if active_page == 'focus' else 3 }}" maxlength="20000" placeholder="Наблюдения, команды, выводы — всё, что пригодится потом.">{{ work_form.get('body', '') }}</textarea>
   </div>
   <div class="field">
-    <label for="work-next-{{ item.id }}">На чём остановился · следующий шаг</label>
-    <textarea id="work-next-{{ item.id }}" name="next_step" rows="2" maxlength="2000" placeholder="С чего начнёшь в следующий раз? Можно добавить таймкод или номер страницы.">{{ work_form.get('next_step', '') }}</textarea>
+    <label for="work-next-{{ item.id }}">Следующий шаг · что сделать дальше</label>
+    <textarea id="work-next-{{ item.id }}" name="next_step" rows="2" maxlength="2000" placeholder="Одно конкретное действие, с которого легко продолжить.">{{ work_form.get('next_step', '') }}</textarea>
   </div>
+  <div class="field">
+    <label for="work-position-{{ item.id }}">Моя отметка · где остановился</label>
+    <input id="work-position-{{ item.id }}" name="position" maxlength="200" value="{{ work_form.get('position', '') }}" placeholder="18:42, страница 73 или урок 5…">
+    <small class="hint">Любая короткая отметка для себя. Видна только тебе.</small>
+  </div>
+  {% if item.kind == 'task' %}
+    <details class="next-step-options"{% if work_form.get('next_step_minutes') %} open{% endif %}>
+      <summary>Предлагать как маленький шаг{% if work_form.get('next_step_minutes') %} · {{ work_form.get('next_step_minutes') }} мин{% endif %}</summary>
+      <label for="work-minutes-{{ item.id }}">Длительность следующего шага, мин</label>
+      <input id="work-minutes-{{ item.id }}" name="next_step_minutes" type="number" min="5" max="480" value="{{ work_form.get('next_step_minutes') or '' }}" placeholder="Например, 15">
+      <small class="hint">Шаг короче всей задачи попадёт в «Есть время». Оставь поле пустым, чтобы убрать его из подбора. Сохраняется вместе с заметками.</small>
+    </details>
+  {% endif %}
   <div class="work-draft" data-work-draft hidden>
     <span data-work-draft-message></span>
     <button class="text-button" type="button" data-work-restore hidden>Восстановить</button>
@@ -23,6 +36,7 @@
   {% if active_page == 'focus' and focus_session %}
     <div class="focus-finish">
       {% if linked_booking %}<label class="focus-booking-check" data-booking-completion data-booking-start="{{ linked_booking.starts_at|utc_iso }}"{% if not can_complete_booking %} hidden{% endif %}><input type="checkbox"{% if can_complete_booking %} name="complete_booking"{% endif %} data-booking-field value="yes" checked> Также завершить занятие в плане дня</label>{% endif %}
+      {% if focus_session.goal %}<label class="focus-booking-check"><input type="checkbox" name="complete_step" value="yes"> Маленький шаг выполнен</label><small>Он исчезнет из подбора. Если впишешь новый следующий шаг, он останется доступным.</small>{% endif %}
       <button class="button" type="submit" formaction="/focus/sessions/{{ focus_session.id }}/finish" data-finish-focus>Сохранить и закончить занятие</button>
       <small>Запись останется в работе. Её можно завершить отдельно.</small>
     </div>

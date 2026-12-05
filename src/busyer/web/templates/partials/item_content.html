@@ -24,7 +24,10 @@
   {% if related_tasks %}<details class="record-options"><summary>Задачи по материалу · {{ related_tasks|length }}</summary><div class="related-tasks">{% for task in related_tasks %}<a href="/items/{{ task.id }}">{{ icon('task', 15) }}{{ task.title }}</a>{% endfor %}</div></details>{% endif %}
   {% include 'partials/checklist.html' %}
   <section class="resume-card">
-    <div data-resume-summary{% if not work_note or not work_note.next_step %} hidden{% endif %}><small>На чём остановился</small><p class="note-content" data-resume-text>{{ work_note.next_step if work_note else '' }}</p></div>
+    <div data-resume-summary{% if not work_note or not (work_note.next_step or work_note.position) %} hidden{% endif %}>
+      <div data-position-summary{% if not work_note or not work_note.position %} hidden{% endif %}><small>Моя отметка</small><p class="note-content" data-resume-position>{{ work_note.position if work_note else '' }}</p></div>
+      <div data-next-step-summary{% if not work_note or not work_note.next_step %} hidden{% endif %}><small>Следующий шаг</small><small data-resume-duration{% if not work_note or not work_note.next_step_minutes %} hidden{% endif %}>Маленький шаг · {{ work_note.next_step_minutes if work_note else '' }} мин</small><p class="note-content" data-resume-text>{{ work_note.next_step if work_note else '' }}</p></div>
+    </div>
     <details class="work-notes-details"><summary>Мои заметки и следующий шаг</summary>{% include 'partials/work_notes.html' %}{% include 'partials/work_history.html' %}</details>
   </section>
   <div class="detail-actions">

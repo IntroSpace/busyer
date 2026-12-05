@@ -32,7 +32,7 @@ function page(localStorage) {
   const message = control();
   const form = control({
     dataset: {workKey: 'item'},
-    elements: {body: {value: '', focus() {}}, next_step: {value: ''}, expected_version: {value: '0'}},
+    elements: {body: {value: '', focus() {}}, next_step: {value: ''}, next_step_minutes: {value: ''}, position: {value: ''}, expected_version: {value: '0'}},
     hasAttribute: () => false,
     querySelector(selector) {
       return {
@@ -87,4 +87,33 @@ test('restoring and discarding removes both the offered draft and its local copy
   view.discard.events.click();
   assert.equal(Object.keys(saved).length, 0);
   assert.equal(view.form.elements.body.value, 'Восстановленный текст');
+});
+
+
+test('step duration is recovered with the draft and legacy drafts clear the optional estimate', () => {
+  const saved = storage();
+  const value = JSON.parse(draft('Короткий шаг'));
+  value.next_step_minutes = '15';
+  saved.setItem(prefix + 'other-tab', JSON.stringify(value));
+  const view = page(saved);
+  view.restore.events.click();
+  assert.equal(view.form.elements.next_step_minutes.value, '15');
+  assert.equal(JSON.parse(saved.getItem(prefix + 'current-tab')).next_step_minutes, '15');
+  const legacy = storage();
+  legacy.setItem(prefix + 'other-tab', draft('Прежние заметки'));
+  const old = page(legacy);
+  old.restore.events.click();
+  assert.equal(old.form.elements.next_step_minutes.value, '');
+});
+
+
+test('personal reading position survives local draft restoration', () => {
+  const saved = storage();
+  const value = JSON.parse(draft('Заметки к статье'));
+  value.position = '18:42 · пример 2';
+  saved.setItem(prefix + 'other-tab', JSON.stringify(value));
+  const view = page(saved);
+  view.restore.events.click();
+  assert.equal(view.form.elements.position.value, value.position);
+  assert.equal(JSON.parse(saved.getItem(prefix + 'current-tab')).position, value.position);
 });

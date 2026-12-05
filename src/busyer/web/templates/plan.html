@@ -93,7 +93,7 @@
                     <div class="block-description">
                       {% if readable(block.item) %}
                         <a href="/items/{{ block.item_id }}" data-item-preview aria-controls="item-panel" aria-expanded="false">{{ block.item.title }}</a>
-                        <small>{{ kind_labels[block.item.kind] }} · {% if block.state == "done" %}Занятие завершено{% else %}Запланировано{% endif %}
+                        <small>{% if block.step_title %}Маленький шаг · {{ block.step_title|truncate(100) }}{% else %}{{ kind_labels[block.item.kind] }}{% endif %} · {% if block.state == "done" %}Занятие завершено{% else %}Запланировано{% endif %}
                         </small>
                       {% else %}
                         <span>Доступ к записи закрыт</span>

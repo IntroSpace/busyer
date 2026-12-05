@@ -11,11 +11,11 @@
   </form>
   <p class="list-caption">До трёх вариантов · по приоритету, сроку и длительности</p>
   <section class="available-choices" aria-label="Подходящие занятия">
-  {% for item in choices %}<article class="available-choice">
-    <div class="available-choice-meta"><span>{{ kind_labels[item.kind] }}</span><span>{{ item.estimated_minutes }} мин</span>{% if item.priority == 2 %}<span class="priority-label">Высокий приоритет</span>{% endif %}</div>
+  {% for choice in choices %}{% set item = choice.item %}<article class="available-choice">
+    <div class="available-choice-meta"><span>{{ kind_labels[item.kind] }}</span><span>{{ choice.minutes }} мин</span>{% if item.priority == 2 %}<span class="priority-label">Высокий приоритет</span>{% endif %}</div>
     <h2><a href="/items/{{ item.id }}" data-item-preview aria-controls="item-panel" aria-expanded="false">{{ item.title }}</a></h2>
-    {% if item.note %}<p>{{ item.note|truncate(180, true) }}</p>{% endif %}
-    {% if active_session or unavailable_session %}<a class="quiet-link" href="/items/{{ item.id }}">Открыть запись</a>{% else %}<form method="post" action="/available/{{ item.id }}/start"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="minutes" value="{{ minutes }}"><input type="hidden" name="activity" value="{{ activity }}"><button class="button button-secondary" type="submit">Выделить время и начать</button></form>{% endif %}
+    {% if choice.step_title %}<p class="available-step"><small>Маленький шаг</small>{{ choice.step_title }}</p>{% elif item.note %}<p>{{ item.note|truncate(180, true) }}</p>{% endif %}
+    {% if active_session or unavailable_session %}<a class="quiet-link" href="/items/{{ item.id }}">Открыть запись</a>{% else %}<form method="post" action="/available/{{ item.id }}/start"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="minutes" value="{{ minutes }}"><input type="hidden" name="activity" value="{{ activity }}">{% if choice.step_version %}<input type="hidden" name="step_version" value="{{ choice.step_version }}">{% endif %}<button class="button button-secondary" type="submit">Выделить время и начать</button></form>{% endif %}
   </article>{% else %}<div class="empty-state"><h2>Подходящего дела пока нет</h2><p>Попробуй увеличить время или выбрать другой тип занятия.<br>Запланированные и завершённые записи сюда не попадают.</p><a class="quiet-link" href="/plan">Открыть план дня</a></div>{% endfor %}
   </section>
   <p class="hint available-hint">При старте проверим план дня. Используем свободное окно или создадим новое на выбранное время; пересечения не допускаются. Начало округляется до ближайшей следующей минуты.</p>

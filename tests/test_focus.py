@@ -182,3 +182,30 @@ def test_concurrent_starts_create_only_one_active_session(client, app):
         assert list(pool.map(begin, range(2))) == [200, 200]
     with app.state.session_factory() as session:
         assert len(list(session.scalars(select(FocusSession)))) == 1
+
+
+def test_reading_position_is_private_escaped_versioned_and_can_be_cleared(client, app):
+    item = make_item(client, kind="resource", url="https://example.org/article")
+    response = save(client, item["id"], next_step="", position="Страница 73 · <script>")
+    assert response.status_code == 200 and response.json()["position"] == "Страница 73 · <script>"
+    page = client.get(f"/items/{item['id']}/panel").text
+    assert "Страница 73 · &lt;script&gt;" in page
+    assert "data-position-summary hidden" not in page
+    assert save(client, item["id"], position="Чужая старая вкладка").status_code == 409
+    assert save(client, item["id"], version=1, position="x" * 201).status_code == 422
+    assert save(client, item["id"], version=1, position="").status_code == 200
+    with app.state.session_factory() as session:
+        assert session.get(WorkNote, (app.state.settings.owner_id, UUID(item["id"]))).position == ""
+
+
+def test_shared_item_position_is_visible_only_to_its_author(enterprise_app):
+    with (
+        sign_in(enterprise_app, "alice") as alice,
+        sign_in(enterprise_app, "bob") as bob,
+        sign_in(enterprise_app, "admin") as admin,
+    ):
+        item = enterprise_write(alice, visibility="shared")
+        assert save(bob, item["id"], position="18:42 · личная отметка").status_code == 200
+        assert "18:42 · личная отметка" in bob.get(f"/focus/{item['id']}").text
+        assert "18:42 · личная отметка" not in alice.get(f"/focus/{item['id']}").text
+        assert "18:42 · личная отметка" not in admin.get(f"/items/{item['id']}").text

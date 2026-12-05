@@ -49,7 +49,9 @@ def save_note(
     session: Session, user: User, item_id: UUID, data: WorkNoteWrite, enterprise: bool = False
 ) -> WorkNote:
     lock_busyer(session, user)
-    get_item(session, user, item_id, enterprise, lock=True)
+    item = get_item(session, user, item_id, enterprise, lock=True)
+    if data.next_step_minutes is not None and item.kind != "task":
+        raise DomainError("Маленький шаг с длительностью доступен только у задачи.")
     note = work_note(session, user, item_id)
     version = note.version if note else 0
     if data.expected_version != version:
@@ -62,6 +64,8 @@ def save_note(
         note = WorkNote(user_id=user.id, item_id=item_id)
         session.add(note)
     note.body, note.next_step = data.body, data.next_step
+    note.next_step_minutes = data.next_step_minutes
+    note.position = data.position
     note.version = version + 1
     note.updated_at = utc_now()
     session.flush()
@@ -96,7 +100,17 @@ def start_session(
             raise DomainError("Занятие в плане не найдено.", 404)
         if block.state != "planned" or as_utc(block.starts_at) > utc_now() + timedelta(minutes=1):
             raise DomainError("Выбери незавершённое занятие, которое уже можно начать.")
-    focus = FocusSession(user_id=user.id, item_id=item.id, booking_id=booking_id)
+    focus = FocusSession(
+        user_id=user.id,
+        item_id=item.id,
+        booking_id=booking_id,
+        goal=block.step_title if booking_id else "",
+        goal_minutes=(
+            int((as_utc(block.ends_at) - as_utc(block.starts_at)).total_seconds() // 60)
+            if booking_id and block.step_title
+            else None
+        ),
+    )
     session.add(focus)
     session.flush()
     record_event(session, user.id, "focus.started", focus.id)
@@ -110,6 +124,7 @@ def finish_session(
     data: WorkNoteWrite,
     enterprise: bool = False,
     complete_booking: bool = False,
+    complete_step: bool = False,
 ) -> FocusSession:
     lock_busyer(session, user)
     focus = session.get(FocusSession, focus_id)
@@ -119,6 +134,8 @@ def finish_session(
     # Повтор отправки не меняет ни историю, ни более свежую точку продолжения.
     if focus.finished_at:
         return focus
+    if complete_step and focus.goal and data.next_step == focus.goal:
+        data = data.model_copy(update={"next_step_minutes": None})
     note = save_note(session, user, focus.item_id, data, enterprise)
     if complete_booking:
         if focus.booking_id is None:

@@ -12,14 +12,16 @@ try {
 const forms = new WeakSet();
 const unprotected = new Set();
 function values(form) {
-  return {body: form.elements.body.value, next_step: form.elements.next_step.value};
+  return {body: form.elements.body.value, next_step: form.elements.next_step.value, next_step_minutes: form.elements.next_step_minutes?.value || '', position: form.elements.position?.value || ''};
 }
 function readDraft(key) {
   try {
     const draft = JSON.parse(localStorage.getItem(key) || 'null');
     if (!draft || !Number.isFinite(draft.savedAt) || draft.savedAt > Date.now() || Date.now() - draft.savedAt > lifetime ||
         typeof draft.body !== 'string' || draft.body.length > 20000 ||
-        typeof draft.next_step !== 'string' || draft.next_step.length > 2000) {
+        typeof draft.next_step !== 'string' || draft.next_step.length > 2000 ||
+        (draft.next_step_minutes != null && typeof draft.next_step_minutes !== 'string') ||
+        (draft.position != null && (typeof draft.position !== 'string' || draft.position.length > 200))) {
       localStorage.removeItem(key); return null;
     }
     return draft;
@@ -69,7 +71,7 @@ function setup() {
       }
       notice.hidden = false; discard.hidden = false; restore.hidden = true;
     }
-    if (draft && JSON.stringify({body: draft.body, next_step: draft.next_step}) !== baseline) {
+    if (draft && JSON.stringify({body: draft.body, next_step: draft.next_step, next_step_minutes: draft.next_step_minutes || '', position: draft.position || ''}) !== baseline) {
       notice.hidden = restore.hidden = discard.hidden = false;
       message.textContent = 'Есть несохранённый черновик заметок.';
     }
@@ -78,6 +80,8 @@ function setup() {
     restore.addEventListener('click', () => {
       form.elements.body.value = draft.body;
       form.elements.next_step.value = draft.next_step;
+      if (form.elements.next_step_minutes) form.elements.next_step_minutes.value = draft.next_step_minutes || '';
+      if (form.elements.position) form.elements.position.value = draft.position || '';
       persist();
       if (draft.version !== form.elements.expected_version.value) {
         message.textContent = 'Заметки менялись после черновика. Сравни текст перед сохранением.';
@@ -127,8 +131,18 @@ function setup() {
         const summary = form.closest('[data-record-id]')?.querySelector('[data-resume-summary]');
         if (summary) {
           summary.querySelector('[data-resume-text]').textContent = result.next_step;
-          summary.hidden = !result.next_step;
+          summary.hidden = !result.next_step && !result.position;
+          const position = summary.querySelector('[data-resume-position]');
+          if (position) {
+            position.textContent = result.position || '';
+            summary.querySelector('[data-position-summary]').hidden = !result.position;
+            summary.querySelector('[data-next-step-summary]').hidden = !result.next_step;
+          }
+          const duration = summary.querySelector('[data-resume-duration]');
+          if (duration) { duration.hidden = !result.next_step_minutes; duration.textContent = `Маленький шаг · ${result.next_step_minutes} мин`; }
         }
+        const focusPosition = document.querySelector('[data-focus-position]');
+        if (focusPosition) { focusPosition.hidden = !result.position; focusPosition.querySelector('p').textContent = result.position || ''; }
         form.removeAttribute('data-work-error');
         baseline = snapshot;
         form.querySelector('[data-form-error]')?.remove();

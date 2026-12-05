@@ -122,7 +122,14 @@ def candidates(
 
 
 def book_item(
-    session: Session, user: User, window_id: UUID, item_id: UUID, enterprise: bool = False
+    session: Session,
+    user: User,
+    window_id: UUID,
+    item_id: UUID,
+    enterprise: bool = False,
+    *,
+    minutes: int | None = None,
+    step_title: str = "",
 ) -> TimeBlock:
     lock_busyer(session, user)
     window = get_window(session, user, window_id)
@@ -150,7 +157,9 @@ def book_item(
         )
     ):
         raise DomainError("У этой записи уже есть запланированное время.", 409)
-    length = timedelta(minutes=item.estimated_minutes)
+    if minutes is not None and (not step_title or not 5 <= minutes < item.estimated_minutes):
+        raise DomainError("Проверь длительность маленького шага.")
+    length = timedelta(minutes=minutes if minutes is not None else item.estimated_minutes)
     for start, end in free_gaps(window, window_blocks(session, user, window)):
         if end - start >= length:
             block = TimeBlock(
@@ -159,6 +168,7 @@ def book_item(
                 window_id=window.id,
                 starts_at=start,
                 ends_at=start + length,
+                step_title=step_title,
             )
             session.add(block)
             session.flush()

@@ -36,6 +36,7 @@ def archive_with_undo(session: Session, user: User, item: Item, enterprise: bool
             "window_id": str(block.window_id),
             "starts_at": as_utc(block.starts_at).isoformat(),
             "ends_at": as_utc(block.ends_at).isoformat(),
+            "step_title": block.step_title,
         }
         for block in blocks
     ]
@@ -132,6 +133,7 @@ def undo_archive(session: Session, user: User, token: str, enterprise: bool) -> 
                 starts_at=start,
                 ends_at=end,
                 state="planned",
+                step_title=saved.get("step_title", ""),
             )
         )
     item.state = undo.previous_state

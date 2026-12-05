@@ -29,6 +29,8 @@ def focus_context(session, user, item, enterprise):
         "work_form": {
             "body": note.body if note else "",
             "next_step": note.next_step if note else "",
+            "position": note.position if note else "",
+            "next_step_minutes": note.next_step_minutes if note else None,
             "expected_version": note.version if note else 0,
         },
     }

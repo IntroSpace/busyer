@@ -84,7 +84,11 @@ def note_result(request, session, user, settings, data, item_id, focus_id=None):
     try:
         with session.begin_nested():
             values = WorkNoteWrite(
-                **{key: data.get(key, "") for key in ("body", "next_step", "expected_version")}
+                **{
+                    key: data.get(key, "")
+                    for key in ("body", "next_step", "position", "expected_version")
+                },
+                next_step_minutes=data.get("next_step_minutes") or None,
             )
             if focus_id:
                 service.finish_session(
@@ -94,6 +98,7 @@ def note_result(request, session, user, settings, data, item_id, focus_id=None):
                     values,
                     enterprise,
                     complete_booking=data.get("complete_booking") == "yes",
+                    complete_step=data.get("complete_step") == "yes",
                 )
                 note = service.work_note(session, user, item.id)
             else:
@@ -117,6 +122,8 @@ def note_result(request, session, user, settings, data, item_id, focus_id=None):
         return {
             "version": note.version if note else 0,
             "next_step": note.next_step if note else "",
+            "next_step_minutes": note.next_step_minutes if note else None,
+            "position": note.position if note else "",
             "redirect_url": target,
         }
     return RedirectResponse(target, 303)
@@ -158,13 +165,9 @@ def available_page(
     minutes: int = Query(default=25, ge=10, le=480),
     activity: Activity = "all",
 ):
-    from busyer.modules.planning.service import candidate_query
+    from busyer.modules.focus.choices import available_choices
 
-    items = list(
-        session.scalars(
-            candidate_query(user, settings.edition == "enterprise", minutes, activity).limit(3)
-        )
-    )
+    items = available_choices(session, user, settings.edition == "enterprise", minutes, activity)
     active = service.current_session(session, user)
     unavailable_session = False
     if active:
@@ -197,7 +200,11 @@ def available_start(
     from busyer.modules.focus.availability import start_now
 
     validate_csrf(request, data.get("csrf_token", ""))
-    values = AvailableChoice(minutes=data.get("minutes"), activity=data.get("activity", "all"))
+    values = AvailableChoice(
+        minutes=data.get("minutes"),
+        activity=data.get("activity", "all"),
+        step_version=data.get("step_version") or None,
+    )
     with session.begin_nested():
         start_now(
             session,
@@ -206,5 +213,6 @@ def available_start(
             values.minutes,
             values.activity,
             settings.edition == "enterprise",
+            step_version=values.step_version,
         )
     return RedirectResponse(f"/focus/{item_id}", 303)
