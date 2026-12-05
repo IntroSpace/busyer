@@ -73,9 +73,18 @@ document.addEventListener('invalid', event => {
 document.querySelectorAll('[data-back]').forEach(button => {
   button.addEventListener('click', () => { if (history.length > 1) history.back(); else location.assign('/library'); });
 });
+// После возврата назад восстанавливаем только кнопки, заблокированные отправкой.
+const submittedButtons = new Set();
 document.addEventListener('submit', event => {
   const form = event.target;
   if (event.defaultPrevented || form.method.toLowerCase() !== 'post') return;
-  form.querySelectorAll('button[type="submit"], button:not([type])').forEach(button => { button.disabled = true; });
+  form.querySelectorAll('button[type="submit"], button:not([type])').forEach(button => {
+    if (button.matches(':disabled')) return;
+    submittedButtons.add(button);
+    button.disabled = true;
+  });
 });
-window.addEventListener('pageshow', () => document.querySelectorAll('button:disabled').forEach(button => { button.disabled = false; }));
+window.addEventListener('pageshow', () => {
+  submittedButtons.forEach(button => { button.disabled = false; });
+  submittedButtons.clear();
+});

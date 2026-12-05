@@ -39,11 +39,15 @@ function setup() {
     const discard = form.querySelector('[data-work-discard]');
     let baseline = JSON.stringify(values(form));
     let posting = false;
+    let draftKey = key;
     let draft = readDraft(key);
     if (!draft) {
       try {
-        draft = Object.keys(localStorage).filter(name => name.startsWith(itemPrefix))
-          .map(readDraft).filter(Boolean).sort((a, b) => b.savedAt - a.savedAt)[0];
+        const latest = Object.keys(localStorage).filter(name => name.startsWith(itemPrefix))
+          .map(key => ({key, draft: readDraft(key)})).filter(entry => entry.draft)
+          .sort((a, b) => b.draft.savedAt - a.draft.savedAt)[0];
+        draft = latest?.draft;
+        draftKey = latest?.key;
       } catch { /* Хранилище необязательно. */ }
     }
     function removeDraft() {
@@ -81,7 +85,16 @@ function setup() {
       form.elements.body.focus();
     });
     discard.addEventListener('click', () => {
-      removeDraft(); restore.hidden = discard.hidden = true;
+      removeDraft();
+      // Удаляем предложенный черновик, даже если он пришёл из другой вкладки.
+      // Её более свежий текст, появившийся после открытия формы, сохраняем.
+      if (draft && draftKey !== key) {
+        try {
+          if (JSON.stringify(readDraft(draftKey)) === JSON.stringify(draft)) localStorage.removeItem(draftKey);
+        } catch { /* Хранилище необязательно. */ }
+      }
+      draft = null;
+      restore.hidden = discard.hidden = true;
       message.textContent = 'Черновик удалён. Текст в форме оставлен.';
       // Без черновика предупреждаем при уходе с несохранённым текстом.
       if (JSON.stringify(values(form)) !== baseline) unprotected.add(form);
