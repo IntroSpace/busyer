@@ -72,6 +72,12 @@ not features already implemented in the application. The interface is in Russian
 Use a [source build](#build-docker-images-from-source) to try these features.
 Published 2026.1.1 images do not contain them yet.
 
+- **Task checklists:** a compact progress summary with editable steps and completion marks.
+- **Small next actions:** estimate a private next step so a large task can fit a short
+  “Have time” session; the calendar reserves the step’s duration.
+- **Personal position marker:** keep a timestamp, page or lesson as a short private note.
+- **Ctrl/Cmd+K:** search accessible items, projects and actions using the keyboard.
+  [Usage guide, in Russian](docs/task-tools.md).
 - **Material → task:** create a practical task from a link, note, or idea. The task
   keeps a link to its source; the material lists related tasks you can access.
   Links never grant access to another person's private items.
@@ -122,6 +128,17 @@ the database. Additive migrations follow 2026.1.1; back up before updating.
 ![Menu order and navigation preview](docs/screenshots/settings-navigation.jpg)
 
 ![Focus view preferences and preview](docs/screenshots/settings-focus.jpg)
+
+</details>
+
+<details>
+<summary><strong>Task steps, personal position and quick search · current branch</strong></summary>
+
+![Task checklist and personal position](docs/screenshots/task-checklist.jpg)
+
+![Find items and projects with Ctrl/Cmd+K](docs/screenshots/command-palette.jpg)
+
+![A small next action offered for available time](docs/screenshots/next-action.jpg)
 
 </details>
 
