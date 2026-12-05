@@ -7,12 +7,10 @@
        href="{% if item %}/items/{{ item.id }}{% else %}/{% endif %}">Отмена и возврат</a>
     <div class="page-heading">
       <div>
-        <p class="eyebrow">ОСВОБОДИ НЕМНОГО МЕСТА В ГОЛОВЕ</p>
         <h1>
           {% if item %}Редактировать запись{% else %}Что сохраним{% endif -%}
           <span class="accent">?</span>
         </h1>
-        <p class="subtitle">Достаточно самого важного. Детали можно добавить позже.</p>
       </div>
     </div>
     {% if error %}
@@ -61,11 +59,13 @@
         <label for="item-note">Текст и контекст</label>
         <textarea id="item-note"
                   name="note"
-                  rows="6"
+                  rows="4"
                   maxlength="20000"
                   placeholder="Почему это важно? С чего начать?">{{ form.get('note', '') }}</textarea>
         <small>Пиши обычным текстом. Абзацы и переносы строк сохранятся.</small>
       </div>
+      <details class="form-details"{% if item or error or form.get('project_id') %} open{% endif %}>
+        <summary>Параметры: время, проект, срок и доступ</summary>
       <div class="field">
         <label for="item-project">Проект</label>
         <select id="item-project" name="project_id"><option value="">Без проекта</option>
@@ -117,6 +117,7 @@
           <small>Общую запись меняет автор или администратор.</small>
         </div>
       {% endif %}
+      </details>
       <div class="form-actions">
         <a class="button button-secondary"
            href="{% if item %}/items/{{ item.id }}{% else %}/{% endif %}">Отмена</a>

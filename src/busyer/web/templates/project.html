@@ -1,31 +1,27 @@
 {% extends 'base.html' %}
+{% from 'partials/item_row.html' import item_row with context %}
 {% block title %}{{ project.title }} — Busyer{% endblock %}
 {% block content %}
 <div class="page-width">
   <a class="back-link" href="/projects">К проектам</a>
-  <section class="page-heading"><div><p class="eyebrow">{{ 'ОБЩАЯ ПОДБОРКА' if project.visibility == 'shared' else 'ЛИЧНЫЙ ПРОЕКТ' }}</p><h1>{{ project.title }}</h1><p class="subtitle">{{ project.description }}</p></div></section>
+  <section class="page-heading"><div><p class="eyebrow">{{ 'ОБЩАЯ ПОДБОРКА' if project.visibility == 'shared' else 'ЛИЧНЫЙ ПРОЕКТ' }}</p><h1>{{ project.title }}</h1><p class="subtitle">{{ project.description }}</p></div>{% if not project.archived and project.owner_id == user.id %}<a class="button button-secondary" href="/items/new?project_id={{ project.id }}">+ Добавить запись</a>{% endif %}</section>
   <div class="panel project-card">
     <strong>{{ done }} из {{ entries|length }} {{ 'пройдено тобой' if project.visibility == 'shared' else 'завершено' }}</strong>
     <progress class="project-progress" value="{{ done }}" max="{{ entries|length or 1 }}" aria-label="Прогресс проекта"></progress>
     {% if project.visibility == 'shared' %}<p class="hint">Отмечай собственный прогресс. Общие записи и расписание коллег от этого не меняются.</p>{% endif %}
-    {% if next_item and not project.archived %}<p>Следующий шаг: <a class="quiet-link" href="/items/{{ next_item.id }}">{{ next_item.title }}</a> · {{ next_item.estimated_minutes }} мин</p>{% endif %}
+    {% if next_item and not project.archived %}<p>Следующий шаг: <a class="quiet-link" href="/items/{{ next_item.id }}" data-item-preview aria-controls="item-panel" aria-expanded="false">{{ next_item.title }}</a> · {{ next_item.estimated_minutes }} мин</p>{% endif %}
     {% if project.archived %}<p class="info-strip">Проект в архиве. Его записи остаются в библиотеке.</p>{% endif %}
   </div>
-  <section class="item-list" aria-label="Записи проекта">
+  <section class="record-list" aria-label="Записи проекта">
   {% for entry in entries %}{% set item = entry.item %}
-    <article class="panel project-card">
-      <p class="item-meta">{{ kind_labels[item.kind] }} · {{ item.estimated_minutes }} мин · {{ state_labels[item.state] }}</p>
-      <h2><a href="/items/{{ item.id }}">{{ item.title }}</a></h2><p class="muted">{{ item.note|truncate(180) }}</p>
-      <div class="detail-actions">
-        {% if item.state == 'inbox' and item.id not in completed %}<a class="button button-secondary" href="/plan?item={{ item.id }}">Выделить время</a>{% endif %}
-        {% if project.visibility == 'shared' %}<form method="post" action="/projects/{{ project.id }}/progress/{{ item.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="done" value="{{ 'false' if item.id in completed else 'true' }}"><button class="button {{ 'button-secondary' if item.id in completed else '' }}">{{ 'Пройдено · вернуть в работу' if item.id in completed else 'Отметить пройденным' }}</button></form>{% endif %}
-      </div>
-    </article>
+    <div class="project-entry">
+      {{ item_row(item, state_labels[item.state], item.id in completed) }}
+      {% if project.visibility == 'shared' %}<form class="collection-progress-action" method="post" action="/projects/{{ project.id }}/progress/{{ item.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="done" value="{{ 'false' if item.id in completed else 'true' }}"><button class="text-button">{{ 'Пройдено · вернуть в работу' if item.id in completed else 'Отметить пройденным' }}</button></form>{% endif %}
+    </div>
   {% else %}<p class="panel project-card">Добавь первую запись или выбери этот проект при редактировании записи в библиотеке.</p>{% endfor %}
   </section>
   {% if editable %}
-    {% if not project.archived and project.owner_id == user.id %}<p><a class="button" href="/items/new?project_id={{ project.id }}">Добавить запись в проект</a></p>{% endif %}
-    <details class="panel project-card"><summary>Настройки проекта</summary>
+    <details class="project-settings"><summary>Настройки проекта</summary>
       <form method="post" action="/projects/{{ project.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="field"><label for="project-title">Название</label><input id="project-title" name="title" value="{{ project.title }}" required maxlength="200"></div><div class="field"><label for="project-description">Описание</label><textarea id="project-description" name="description" rows="3" maxlength="10000">{{ project.description }}</textarea></div><button class="button button-secondary">Сохранить</button></form>
       <form method="post" action="/projects/{{ project.id }}/archive"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="archived" value="{{ 'false' if project.archived else 'true' }}"><button class="text-button">{{ 'Восстановить проект' if project.archived else 'Архивировать проект' }}</button></form>
     </details>

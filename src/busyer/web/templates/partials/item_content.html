@@ -1,0 +1,56 @@
+<div class="record-content" data-record-id="{{ item.id }}">
+  <div class="item-meta">
+    <span>{{ kind_labels[item.kind] }}</span><span class="badge">{{ state_labels[item.state] }}</span>
+    {% if item.visibility == 'shared' %}<span class="shared-label">Общая запись</span>{% endif %}
+  </div>
+  <h1 class="record-title">{{ item.title }}</h1>
+  {% if project %}<a class="quiet-link record-project" href="/projects/{{ project.id }}">{{ icon('layers', 16) }}{{ project.title }}</a>{% endif %}
+  {% if item.resource %}
+    {% if item.resource.screenshot_created_at %}
+      <a class="record-image-link" href="/items/{{ item.id }}/screenshot" target="_blank" rel="noopener" aria-label="Открыть превью крупнее">
+        <img class="resource-cover" src="/items/{{ item.id }}/screenshot" alt="Снимок страницы {{ item.resource.domain }}" loading="lazy">
+      </a>
+    {% elif settings.fetch_metadata and settings.capture_screenshots and not item.resource.screenshot_checked_at %}
+      <p class="hint" data-preview-pending="/items/{{ item.id }}/preview-status">Снимок загружается в фоне. Можно продолжать работу.</p>
+    {% endif %}
+    <div class="resource-address">
+      <a href="{{ item.resource.url }}" target="_blank" rel="noopener noreferrer">{{ icon('external', 16) }}{{ item.resource.domain.removeprefix('www.') }}</a>
+      <button class="icon-button" type="button" data-copy="{{ item.resource.url }}" aria-label="Скопировать ссылку">{{ icon('copy', 16) }}</button>
+    </div>
+  {% endif %}
+  <div class="detail-meta">
+    <span>{{ icon('clock', 16) }}{{ item.estimated_minutes }} мин</span>
+    {% if item.priority == 2 %}<span class="priority-label">Высокий приоритет</span>{% endif %}
+    {% if item.due_date %}<span>До {{ item.due_date.strftime('%d.%m.%Y') }}</span>{% endif %}
+    {% if enterprise %}<span>{{ author.name }}</span>{% endif %}
+  </div>
+  {% if item.note %}<div class="note-content">{{ item.note }}</div>
+  {% else %}<p class="muted record-empty-note">Контекст пока не добавлен.</p>{% endif %}
+  <div class="detail-actions">
+    {% if item.state == 'inbox' %}<a class="button" href="/plan?item={{ item.id }}">{{ icon('calendar', 18) }}Выделить время</a>{% endif %}
+    {% if editable %}<a class="button button-secondary" href="/items/{{ item.id }}/edit">{{ icon('edit', 17) }}Изменить</a>{% endif %}
+  </div>
+  <details class="record-options">
+    <summary>Подробности{% if editable %} и действия{% endif %}</summary>
+    <dl class="record-properties">
+      <div><dt>Приоритет</dt><dd>{{ ['Невысокий', 'Обычный', 'Высокий'][item.priority] }}</dd></div>
+      <div><dt>Сохранено</dt><dd>{{ item.created_at|local_date(timezone) }}</dd></div>
+    </dl>
+    {% if item.resource %}
+      {% if item.resource.description %}<p class="preview-description">{{ item.resource.description }}</p>{% endif %}
+      {% if item.resource.screenshot_error %}<p class="hint">{{ item.resource.screenshot_error }}</p>{% endif %}
+      {% if item.resource.metadata_error %}<p class="hint">{{ item.resource.metadata_error }}</p>{% endif %}
+      {% if editable and settings.fetch_metadata %}
+        <form method="post" action="/items/{{ item.id }}/preview"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button">Обновить превью</button></form>
+      {% endif %}
+    {% endif %}
+    {% if editable %}
+      {% if enterprise and item.visibility == 'shared' %}<p class="hint">Завершение общей записи действует для всех. Личное прохождение отмечается в общей подборке.</p>{% endif %}
+      <div class="detail-actions">
+        <form method="post" action="/items/{{ item.id }}/state"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="state" value="{{ 'done' if item.state == 'inbox' else 'inbox' }}"><button class="button button-secondary">{{ 'Завершить запись' if item.state == 'inbox' else 'Вернуть в работу' }}</button></form>
+        {% if item.state != 'archived' %}<form method="post" action="/items/{{ item.id }}/state"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="state" value="archived"><button class="button button-quiet">В архив</button></form>{% endif %}
+      </div>
+      {% if item.state == 'inbox' %}<p class="hint">Завершение или архивирование освободит запланированное время. Завершённые занятия останутся в истории.</p>{% endif %}
+    {% endif %}
+  </details>
+</div>

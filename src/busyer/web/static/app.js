@@ -27,18 +27,22 @@ document.addEventListener('keydown', event => {
     if (link) { event.preventDefault(); link.click(); }
   }
 });
-document.querySelectorAll('[data-copy]').forEach(button => {
-  button.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(button.dataset.copy); showToast('Ссылка скопирована'); }
-    catch { showToast('Не удалось скопировать. Скопируй адрес из ссылки вручную.'); }
-  });
+document.addEventListener('click', async event => {
+  const button = event.target.closest('[data-copy]');
+  if (!button) return;
+  try { await navigator.clipboard.writeText(button.dataset.copy); showToast('Ссылка скопирована'); }
+  catch { showToast('Не удалось скопировать. Скопируй адрес из ссылки вручную.'); }
 });
-document.querySelectorAll('[data-dismiss]').forEach(button => {
-  button.addEventListener('click', () => button.closest('.notice').remove());
+document.addEventListener('click', event => {
+  event.target.closest('[data-dismiss]')?.closest('.notice')?.remove();
 });
-document.querySelectorAll('[data-auto-submit]').forEach(input => {
-  input.addEventListener('change', () => input.form.requestSubmit());
+document.addEventListener('change', event => {
+  if (event.target.matches('[data-auto-submit]')) event.target.form.requestSubmit();
 });
+document.addEventListener('invalid', event => {
+  const section = event.target.closest('details');
+  if (section) section.open = true;
+}, true);
 document.querySelectorAll('[data-back]').forEach(button => {
   button.addEventListener('click', () => { if (history.length > 1) history.back(); else location.assign('/'); });
 });
@@ -59,7 +63,9 @@ if (itemForm) {
   itemForm.querySelectorAll('input[name="kind"]').forEach(input => input.addEventListener('change', updateFields));
   updateFields();
 }
-document.querySelectorAll('form[method="post"]').forEach(form => {
-  form.addEventListener('submit', () => form.querySelectorAll('button[type="submit"], button:not([type])').forEach(button => { button.disabled = true; }));
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (form.method.toLowerCase() !== 'post') return;
+  form.querySelectorAll('button[type="submit"], button:not([type])').forEach(button => { button.disabled = true; });
 });
 window.addEventListener('pageshow', () => document.querySelectorAll('button:disabled').forEach(button => { button.disabled = false; }));

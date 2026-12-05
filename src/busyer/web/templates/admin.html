@@ -5,11 +5,9 @@
   <div class="page-width">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">УПРАВЛЕНИЕ ПРОСТРАНСТВОМ</p>
         <h1>
           Люди и доступ<span class="accent">.</span>
         </h1>
-        <p class="subtitle">Учётные записи команды, роли и история изменений.</p>
       </div>
       <a class="button button-secondary" href="/?scope=all">Записи компании</a>
     </section>
@@ -88,8 +86,7 @@
             </details>
           {% endfor %}
         </div>
-        <section class="audit-section">
-          <h2 class="section-title">Последние события</h2>
+        <details class="audit-section"><summary>Последние события</summary>
           <div class="panel audit-list">
             {% for event in events %}
               <div class="audit-row">
@@ -101,10 +98,10 @@
               <p class="muted">Здесь появятся события создания и изменения записей и пользователей.</p>
             {% endfor %}
           </div>
-        </section>
+        </details>
       </section>
-      <aside>
-        <form class="panel create-user-form" method="post" action="/admin/users">
+      <aside><details class="panel admin-create"{% if error %} open{% endif %}><summary>+ Добавить участника</summary>
+        <form class="create-user-form" method="post" action="/admin/users">
           <h2>Добавить участника</h2>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <div class="field">
@@ -156,7 +153,7 @@
           <button class="button full-width">{{ icon('plus', 18) }}Добавить участника</button>
           <p class="hint">Передай данные для входа сотруднику безопасным способом. Он сможет изменить пароль в аккаунте.</p>
         </form>
-      </aside>
+      </details></aside>
     </div>
   </div>
 {% endblock %}

@@ -9,9 +9,12 @@
     <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}?v=2" type="image/svg+xml">
     <link rel="stylesheet"
           href="{{ url_for('static', path='styles.css') }}?v={{ asset_version('styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v={{ asset_version('workspace.css') }}">
     <script src="{{ url_for('static', path='app.js') }}?v={{ asset_version('app.js') }}" defer>
     </script>
     <script src="{{ url_for('static', path='capture.js') }}?v={{ asset_version('capture.js') }}" defer></script>
+    <script src="{{ url_for('static', path='item-panel.js') }}?v={{ asset_version('item-panel.js') }}" defer></script>
+    <script src="{{ url_for('static', path='preview-status.js') }}?v={{ asset_version('preview-status.js') }}" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#content">Перейти к содержимому</a>
@@ -29,8 +32,8 @@
                href="/">{{ icon("inbox") }}Моя библиотека</a>
             <a class="nav-link {% if active_page == 'plan' %}active{% endif %}"
                href="/plan">{{ icon("calendar") }}План дня</a>
-            <a class="nav-link {% if active_page == 'capture' %}active{% endif %}" href="/capture/setup">{{ icon('link') }}Сохранить из браузера</a>
-            <a class="nav-link {% if active_page == 'revisit' %}active{% endif %}" href="/revisit">{{ icon('spark') }}Вернуться к находкам</a>
+            <a class="nav-link {% if active_page == 'capture' %}active{% endif %}" href="/capture/setup">{{ icon('link') }}Из браузера</a>
+            <a class="nav-link {% if active_page == 'revisit' %}active{% endif %}" href="/revisit">{{ icon('spark') }}Находки</a>
             <a class="nav-link {% if active_page == 'projects' %}active{% endif %}" href="/projects">{{ icon('layers') }}Проекты</a>
             {% if enterprise %}
               <a class="nav-link {% if scope|default('mine') == 'shared' %}active{% endif %}"
@@ -45,14 +48,6 @@
             {% endif %}
           </nav>
           <div class="sidebar-bottom">
-            <div class="sidebar-note">
-              <span class="tiny-spark">✳</span>
-              <p>
-                Меньше держать в голове.
-                <br>
-                Больше делать для себя.
-              </p>
-            </div>
             <button class="nav-link help-button"
                     type="button"
                     data-open="help-dialog">{{ icon("help") }}Как это работает</button>
@@ -95,9 +90,21 @@
               </a>
             </div>
           </header>
-          <main class="workspace" id="content">
-            {% block content %}{% endblock %}
-          </main>
+          <div class="workspace-layout">
+            <main class="workspace" id="content" tabindex="-1">
+              {% block content %}{% endblock %}
+            </main>
+            <dialog class="item-panel" id="item-panel" aria-labelledby="item-panel-title">
+              <header class="item-panel-header">
+                <h2 id="item-panel-title">Запись</h2>
+                <div class="panel-header-actions">
+                  <a class="icon-button" data-panel-permalink aria-label="Открыть запись отдельно" title="Открыть отдельно">{{ icon('external', 18) }}</a>
+                  <button class="icon-button" type="button" data-close-panel aria-label="Закрыть запись">{{ icon('close', 20) }}</button>
+                </div>
+              </header>
+              <div class="item-panel-content" data-panel-content aria-live="polite"></div>
+            </dialog>
+          </div>
         </div>
       </div>
       <dialog id="help-dialog" aria-labelledby="help-title">

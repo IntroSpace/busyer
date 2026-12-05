@@ -2,28 +2,30 @@
 {% block title %}Проекты — Busyer{% endblock %}
 {% block content %}
 <div class="page-width">
-  <section class="page-heading"><div><p class="eyebrow">ОТ ИНТЕРЕСА К РЕЗУЛЬТАТУ</p>
+  <section class="page-heading"><div>
     <h1>Проекты<span class="accent">.</span></h1>
     <p class="subtitle">Материалы, идеи и задачи вокруг одной цели.</p></div>
     <a class="quiet-link" href="/projects?archived={{ 'false' if archived else 'true' }}">{{ 'Активные проекты' if archived else 'Архив проектов' }}</a>
   </section>
   {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
-  <div class="project-grid">
-    {% for project in projects %}
-    <article class="panel project-card">
-      <p class="eyebrow">{{ 'ОБЩАЯ ПОДБОРКА' if project.visibility == 'shared' else 'ЛИЧНЫЙ ПРОЕКТ' }}</p>
-      <h2><a href="/projects/{{ project.id }}">{{ project.title }}</a></h2>
-      <p class="muted">{{ project.description|truncate(220) }}</p>
-    </article>
-    {% else %}<p class="muted">Здесь появятся проекты. Начни с одной интересной цели.</p>{% endfor %}
-  </div>
   {% if not archived %}
+  <details class="project-create"{% if error %} open{% endif %}><summary class="button button-secondary">+ Новый проект</summary>
   <form class="panel project-card" method="post" action="/projects">
     <h2>Новый проект</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="field"><label for="project-title">Название</label><input id="project-title" name="title" maxlength="200" required value="{{ form.get('title', '') if form else '' }}"></div>
     <div class="field"><label for="project-description">К чему хочется прийти?</label><textarea id="project-description" name="description" maxlength="10000" rows="3">{{ form.get('description', '') if form else '' }}</textarea></div>
     {% if enterprise %}<div class="field"><label for="project-visibility">Доступ</label><select id="project-visibility" name="visibility"><option value="private">Личный — мне и администраторам</option><option value="shared" {% if form and form.get('visibility') == 'shared' %}selected{% endif %}>Общая подборка — всей компании</option></select><small>Доступ выбирается при создании. В общей подборке — только общие записи автора.</small></div>{% endif %}
     <button class="button">Создать проект</button>
-  </form>{% endif %}
+  </form></details>{% endif %}
+  <div class="project-list">
+    {% for project in projects %}
+    <article class="panel project-card project-summary">
+      <p class="item-meta">{{ 'Общая подборка' if project.visibility == 'shared' else 'Личный проект' }}</p>
+      <h2><a href="/projects/{{ project.id }}">{{ project.title }}</a></h2>
+      <p class="muted">{{ project.description|truncate(220) }}</p>
+    </article>
+    {% else %}<p class="muted">Здесь появятся проекты. Начни с одной интересной цели.</p>{% endfor %}
+  </div>
+
 </div>
 {% endblock %}

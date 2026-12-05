@@ -147,6 +147,7 @@ def new_item(
 
 
 @router.get("/items/{item_id}", include_in_schema=False)
+@router.get("/items/{item_id}/panel", include_in_schema=False)
 def detail(
     request: Request, item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings
 ):
@@ -164,14 +165,18 @@ def detail(
         except DomainError as error:
             if error.status_code != 404:
                 raise
-    return render(
+    is_panel = request.url.path.endswith("/panel")
+    response = render(
         request,
-        "item_detail.html",
+        "item_panel.html" if is_panel else "item_detail.html",
         item=item,
         author=author,
         project=project,
         editable=can_edit(user, item, settings.edition == "enterprise"),
     )
+    if is_panel:
+        response.headers["X-Busyer-Panel"] = "item"
+    return response
 
 
 @router.get("/items/{item_id}/edit", include_in_schema=False)
