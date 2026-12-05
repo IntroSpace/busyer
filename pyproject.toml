@@ -1,6 +1,6 @@
 [project]
 name = "busyer"
-version = "2026.1.0"
+version = "2026.1.1"
 description = "Материалы, заметки и задачи с планированием времени. Personal и Enterprise."
 readme = "README.md"
 license = "Apache-2.0"

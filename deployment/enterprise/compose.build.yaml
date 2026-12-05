@@ -1,6 +1,6 @@
 # Одна сборка приложения для запуска миграций и сайта.
 x-local-image: &local-image
-  image: busyer:${BUSYER_VERSION:-2026.1.0}-enterprise
+  image: busyer:${BUSYER_VERSION:-2026.1.1}-enterprise
   pull_policy: build
   build:
     context: ../..

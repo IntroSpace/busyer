@@ -4,11 +4,12 @@ Push в `main` и Pull Request запускают CI. Новый тег запу
 публикацию двух Docker-образов и создание **черновика** Release.
 Публикацию черновика подтверждает владелец репозитория.
 
-## Выпуск 2026.1.0
+## Выпуск 2026.1.1
 
 Локальные изменения уже разбиты на коммиты. Тег и push автоматически не выполняются.
 
-1. Проверь `git status` и историю `git log --oneline`.
+1. Проверь `git status` и историю `git log --oneline`. Последним должен быть
+   `chore: prepared release 2026.1.1`, включающий актуальную документацию выпуска.
 2. Отправь коммиты: `git push origin main`.
 3. Открой **Actions → CI** и дождись зелёного результата для последнего коммита.
 4. Обнови локальный `main` и создай тег с этого проверенного коммита:
@@ -16,30 +17,32 @@ Push в `main` и Pull Request запускают CI. Новый тег запу
    ```bash
    git switch main
    git pull --ff-only origin main
-   git tag -a v2026.1.0 -m "Busyer 2026.1.0"
-   git push origin v2026.1.0
+   git tag -a v2026.1.1 -m "Busyer 2026.1.1"
+   git push origin v2026.1.1
    ```
 
 5. Дождись зелёного **Actions → Publish release**.
-6. В **Releases** открой черновик `Busyer 2026.1.0`. Проверь русский и английский
+6. В **Releases** открой черновик `Busyer 2026.1.1`. Проверь русский и английский
    текст, два ZIP, wheel, архив исходников и `SHA256SUMS`.
-7. Пока собираешь опыт использования новой версии, включи **This is a pre-release**
+7. Пока собираешь опыт использования новой версии, оставь **This is a pre-release**
    включённым перед **Publish release**. Workflow создаёт обычный черновик;
    флаг предварительного выпуска выбираешь вручную.
 8. После публикации обнови свою установку с резервной копией по `docs/operations.md`.
 
-Образы: `ghcr.io/introspace/busyer:2026.1.0-personal` и
-`ghcr.io/introspace/busyer:2026.1.0-enterprise`. Пакет `busyer` должен оставаться
+Образы: `ghcr.io/introspace/busyer:2026.1.1-personal` и
+`ghcr.io/introspace/busyer:2026.1.1-enterprise`. Пакет `busyer` должен оставаться
 публичным для скачивания без входа; после первого выпуска менять видимость заново
 не требуется, если она уже Public. Архитектура опубликованных образов — `linux/amd64`.
 
-Тег `v2026.0.1` остаётся на прежнем коммите. Не перемещай опубликованные теги.
+Опубликованные теги `v2026.0.1` и `v2026.1.0` остаются на прежних коммитах.
+Не перемещай опубликованные теги.
 Если включена защита `main`, отправь рабочую ветку и создай PR, а после слияния
 создавай тег с проверенного `main`.
 
 ## Что автоматизировано
 
-- `ci.yml`: Ruff, тесты SQLite и PostgreSQL, сборка пакетов и Docker-образов,
+- `ci.yml`: Ruff, тесты SQLite и PostgreSQL, контексты клавиш на Node.js,
+  сборка пакетов и Docker-образов,
   проверка Compose. Корпоративные тесты используют отдельные временные схемы.
 - `publish.yml`: проверка версии тега, CI, публикация образов и подготовка черновика.
 - `scripts/release.py`: два самостоятельных установочных ZIP и контрольные суммы.
@@ -69,9 +72,10 @@ Workflow отклоняет уже опубликованную версию. П
 uv sync --locked
 uv run ruff check .
 uv run pytest -q
-uv build --out-dir dist/2026.1.0
-python3 scripts/release.py metadata --tag v2026.1.0
-python3 scripts/release.py assets --output dist/2026.1.0
+node --test tests/frontend/*.test.cjs
+uv build --out-dir dist/2026.1.1
+python3 scripts/release.py metadata --tag v2026.1.1
+python3 scripts/release.py assets --output dist/2026.1.1
 ```
 
 Сборки в папках версий не смешиваются. `dist/` исключён из Git.
