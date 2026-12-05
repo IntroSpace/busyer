@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, Integer
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from busyer.core.database import Base
@@ -14,3 +14,4 @@ class ItemAttention(Base):
     next_review_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     last_opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     snooze_count: Mapped[int] = mapped_column(Integer, default=0)
+    is_snoozed: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
