@@ -94,6 +94,7 @@ class ItemRead(BaseModel):
     url: str | None
     preview_description: str | None = None
     cover_url: str | None = None
+    screenshot_url: str | None = None
     created_at: datetime
 
 

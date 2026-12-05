@@ -36,6 +36,7 @@ def settings(tmp_path):
         database_url=database_url,
         allowed_hosts=["testserver"],
         fetch_metadata=False,
+        capture_screenshots=False,
     )
     if admin_engine is not None:
         with admin_engine.begin() as connection:

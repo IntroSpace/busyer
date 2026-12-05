@@ -24,6 +24,31 @@ def cover(item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSet
     )
 
 
+@router.get("/items/{item_id}/screenshot", include_in_schema=False)
+def screenshot(item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings):
+    item = get_item(session, user, item_id, settings.edition == "enterprise")
+    if not item.resource or not item.resource.screenshot_image:
+        raise DomainError("Снимок ещё не готов.", 404)
+    return Response(
+        item.resource.screenshot_image,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
+@router.get("/items/{item_id}/preview-status", include_in_schema=False)
+def preview_status(item_id: UUID, session: DbSession, user: CurrentUser, settings: AppSettings):
+    item = get_item(session, user, item_id, settings.edition == "enterprise")
+    resource = item.resource
+    if resource and resource.screenshot_created_at:
+        return {"state": "ready", "image_url": f"/items/{item.id}/screenshot"}
+    if not resource or not settings.fetch_metadata or not settings.capture_screenshots:
+        return {"state": "disabled"}
+    if resource.screenshot_checked_at:
+        return {"state": "failed", "error": resource.screenshot_error}
+    return {"state": "pending"}
+
+
 @router.post("/items/{item_id}/preview", include_in_schema=False)
 def refresh(
     request: Request,
@@ -38,5 +63,5 @@ def refresh(
     item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
     if not settings.fetch_metadata or not item.resource:
         raise DomainError("Загрузка превью отключена или запись не является ссылкой.")
-    tasks.add_task(enrich_item, settings.database_url, item.id, True)
+    tasks.add_task(enrich_item, settings.database_url, item.id, True, settings.capture_screenshots)
     return RedirectResponse(f"/items/{item.id}", 303)

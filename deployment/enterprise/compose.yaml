@@ -8,6 +8,7 @@ x-app-environment: &app-environment
   BUSYER_SECURE_COOKIES: ${BUSYER_SECURE_COOKIES:-true}
   BUSYER_TIMEZONE: ${BUSYER_TIMEZONE:-Europe/Moscow}
   BUSYER_FETCH_METADATA: ${BUSYER_FETCH_METADATA:-true}
+  BUSYER_CAPTURE_SCREENSHOTS: ${BUSYER_CAPTURE_SCREENSHOTS:-true}
 services:
   db:
     image: postgres:18-alpine

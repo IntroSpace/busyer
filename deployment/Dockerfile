@@ -5,10 +5,10 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.14 /uv /usr/local/bin/uv
 ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --extra screenshots --no-dev --no-install-project
 COPY src ./src
 COPY README.md LICENSE NOTICE ./
-RUN uv sync --locked --no-dev --no-editable
+RUN uv sync --locked --extra screenshots --no-dev --no-editable
 
 FROM python:3.13-slim AS runtime
 LABEL org.opencontainers.image.title="Busyer" \
@@ -18,6 +18,10 @@ LABEL org.opencontainers.image.title="Busyer" \
 RUN useradd --uid 10001 --create-home busyer && mkdir /data && chown busyer:busyer /data
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/busyer-browsers XDG_CACHE_HOME=/tmp/busyer-cache
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && /app/.venv/bin/python -m playwright install --with-deps chromium --only-shell \
+    && rm -rf /var/lib/apt/lists/*
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     BUSYER_HOST=0.0.0.0 BUSYER_PORT=8040
 USER busyer

@@ -9,6 +9,7 @@ services:
       BUSYER_ALLOWED_HOSTS: '["localhost", "127.0.0.1", "[::1]"]'
       BUSYER_TIMEZONE: ${BUSYER_TIMEZONE:-Europe/Moscow}
       BUSYER_FETCH_METADATA: ${BUSYER_FETCH_METADATA:-true}
+      BUSYER_CAPTURE_SCREENSHOTS: ${BUSYER_CAPTURE_SCREENSHOTS:-true}
     ports:
       - "127.0.0.1:${BUSYER_PUBLIC_PORT:-8040}:8040"
     volumes:

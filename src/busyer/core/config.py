@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     owner_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
     page_size: int = 12
     fetch_metadata: bool = True
+    capture_screenshots: bool = True
 
     @model_validator(mode="after")
     def validate_edition(self):

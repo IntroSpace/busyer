@@ -21,6 +21,9 @@ dependencies = [
     "argon2-cffi>=25.1,<26",
 ]
 
+[project.optional-dependencies]
+screenshots = ["playwright>=1.64,<2"]
+
 [dependency-groups]
 dev = [
     "httpx2>=2.17.0",

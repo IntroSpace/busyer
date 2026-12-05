@@ -197,6 +197,10 @@ def write_item(
             item.resource.description = ""
             item.resource.preview_image = None
             item.resource.preview_content_type = None
+            item.resource.screenshot_image = None
+            item.resource.screenshot_created_at = None
+            item.resource.screenshot_checked_at = None
+            item.resource.screenshot_error = None
             item.resource.metadata_checked_at = None
             item.resource.metadata_error = None
         item.resource.url = url
@@ -298,6 +302,9 @@ def item_to_schema(item: Item) -> ItemRead:
         due_date=item.due_date,
         url=item.resource.url if item.resource else None,
         preview_description=item.resource.description if item.resource else None,
+        screenshot_url=f"/items/{item.id}/screenshot"
+        if item.resource and item.resource.screenshot_created_at
+        else None,
         cover_url=f"/items/{item.id}/cover"
         if item.resource and item.resource.preview_content_type
         else None,

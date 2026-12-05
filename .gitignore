@@ -96,6 +96,8 @@ blob-report/
 /artifacts/
 # Локальные профили браузера для проверки bookmarklet.
 /.browser-profile/
+# Бинарники браузера при локальной установке дополнения screenshots.
+/.playwright-browsers/
 docs/_build/
 dist/
 build/

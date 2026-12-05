@@ -49,6 +49,13 @@ jobs:
         env:
           BUSYER_TEST_DATABASE_URL: postgresql+psycopg://busyer:busyer@127.0.0.1:5432/busyer_test
         run: uv run --locked pytest -q
+      - name: Check screenshot rendering without external websites
+        env:
+          BUSYER_TEST_SCREENSHOTS: '1'
+        run: |
+          uv sync --locked --extra screenshots
+          uv run --locked --extra screenshots playwright install --with-deps chromium --only-shell
+          uv run --locked --extra screenshots pytest -q tests/test_screenshots.py::test_real_renderer_keeps_heading_below_sticky_header
       - name: Build Python package and release bundles
         env:
           REPOSITORY: ${{ github.repository }}
