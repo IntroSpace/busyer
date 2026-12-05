@@ -1,9 +1,9 @@
-/* Та же светлая палитра, слегка в тени. Текст и оранжевый акцент остаются привычными. */
+/* Выбранная тема слегка в тени. Текст и акцент наследуются из общей палитры. */
 .focus-mode {
-  --page: #e9ebee;
-  --surface: #f4f5f7;
-  --muted: #626b77;
-  --line: #d7dbe1;
+  --page: var(--focus-page);
+  --surface: var(--focus-surface);
+  --muted: var(--focus-muted);
+  --line: var(--focus-line);
   background: var(--page);
 }
 .focus-page { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -32,7 +32,7 @@
 .focus-notebook-heading { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
 .focus-notebook-heading h2 { font-size: 1rem; margin: 0; font-weight: 600; }
 .focus-notebook-heading span { font-size: .75rem; color: var(--muted); }
-.focus-mode textarea { background: #fafbfc; border-color: var(--line); font-size: .95rem; line-height: 1.75; padding: 12px 14px; resize: vertical; min-height: 100px; }
+.focus-mode textarea { background: var(--focus-field); border-color: var(--line); font-size: .95rem; line-height: 1.75; padding: 12px 14px; resize: vertical; min-height: 100px; }
 .focus-mode textarea[name=next_step] { min-height: 80px; }
 .focus-mode textarea::placeholder { color: var(--muted); }
 .focus-mode .field label { color: var(--muted); font-weight: 450; font-size: .8rem; }

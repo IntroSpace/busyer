@@ -1,4 +1,4 @@
-/* Компоновка рабочего пространства и общие компактные списки. Цвета — из styles.css. */
+/* Компоновка рабочего пространства и общие компактные списки. Цвета — из theme.css. */
 .workspace-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -519,10 +519,10 @@ dialog.item-panel[open] {
     max-height: none;
     border: 1px solid var(--line);
     border-radius: 12px;
-    box-shadow: 0 15px 50px #25283120;
+    box-shadow: 0 15px 50px var(--shadow);
   }
   dialog.item-panel::backdrop {
-    background: #25283145;
+    background: var(--panel-backdrop);
   }
 }
 
@@ -865,7 +865,7 @@ dialog.image-preview[open] {
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 8px 32px #25283120;
+  box-shadow: 0 8px 32px var(--shadow);
   font-size: .875rem;
 }
 .archive-notice[hidden], .draft-notice[hidden] { display: none; }
