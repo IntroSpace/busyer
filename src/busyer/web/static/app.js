@@ -25,15 +25,30 @@ const shortcutNavigation = document.documentElement;
 document.addEventListener('pointerdown', () => shortcutNavigation.removeAttribute('data-shortcut-navigation'));
 document.addEventListener('keydown', event => {
   if (event.key === 'Tab') shortcutNavigation.removeAttribute('data-shortcut-navigation');
-  const editing = event.target.closest('input, textarea, select, [contenteditable="true"], [role="separator"]');
-  if (editing || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (['ArrowUp', 'ArrowDown'].includes(event.key)) shortcutNavigation.setAttribute('data-shortcut-navigation', '');
+  const editing = event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="separator"]');
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === 'Escape') {
+    const dialog = document.querySelector('dialog[open]');
+    const cancel = document.querySelector('[data-editor-cancel]');
+    if (dialog || cancel) shortcutNavigation.setAttribute('data-shortcut-navigation', '');
+    if (cancel && !dialog && !event.repeat) { event.preventDefault(); cancel.click(); return; }
+  }
+  if (editing) return;
+  const panel = document.querySelector('#item-panel[open]');
+  const editor = panel?.querySelector('[data-item-form]');
+  const blockingDialog = document.querySelector('dialog[open]:not(#item-panel)');
+  const navigating = !editor && !blockingDialog && (panel || event.target.closest('a[data-item-preview]'));
+  if (navigating && !event.shiftKey && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
+    shortcutNavigation.setAttribute('data-shortcut-navigation', '');
+  }
   const newItem = event.code === 'KeyN' || ['n', 'т'].includes(event.key.toLowerCase());
-  if (newItem && !event.repeat && !document.querySelector('dialog[open]')) {
+  if (newItem && !event.repeat && !editor && !blockingDialog && !event.target.closest('form')) {
     const link = document.querySelector('[data-new]');
     if (link) {
       event.preventDefault();
       shortcutNavigation.setAttribute('data-shortcut-navigation', '');
+      // На узком экране шапка за модальной панелью inert: сначала закрываем просмотр.
+      panel?.close();
       link.click();
     }
   }

@@ -120,9 +120,15 @@ if (panel) {
   document.addEventListener('close', event => { if (event.target !== panel) syncPanelMode(); }, true);
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || document.querySelector('dialog:modal:not(.item-panel)')) return;
-    const editing = event.target.closest('input, textarea, select, [contenteditable="true"], [role="separator"]');
-    if (event.key === 'Escape' && panel.open) { event.preventDefault(); closePanel(); return; }
-    if (editing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const editing = event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="separator"]');
+    if (event.key === 'Escape' && panel.open) {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (panel.querySelector('[data-item-form]')) loadRecord(selectedUrl, {focus: true});
+      else closePanel();
+      return;
+    }
+    if ((panel.open && panel.querySelector('[data-item-form]')) || editing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
     if (!panel.open) {
       const focusedLink = event.target.closest('a[data-item-preview]');

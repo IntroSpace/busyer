@@ -1,4 +1,5 @@
 {% from 'icons.html' import icon %}
+{% set new_shortcut = active_page in ['library', 'plan', 'projects', 'revisit', 'capture'] and not disable_new_shortcut|default(false) %}
 <!DOCTYPE html>
 <html lang="ru">
   <head>
@@ -89,7 +90,7 @@
                     datetime="{{ today }}">{{ today.strftime("%d.%m.%Y") }}</time>
               <a class="button"
                  href="/items/new"
-                 data-new title="Добавить запись · N / Т">{{ icon('plus', 18) }}Добавить<kbd>N</kbd>
+                 {% if new_shortcut %}data-new title="Добавить запись · N / Т"{% else %}title="Добавить запись"{% endif %}>{{ icon('plus', 18) }}Добавить{% if new_shortcut %}<kbd>N</kbd>{% endif %}
               </a>
             </div>
           </header>

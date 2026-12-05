@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% set disable_new_shortcut = true %}
 {% from 'icons.html' import icon %}
 {% block title %}{% if item %}Редактировать{% else %}Добавить запись{% endif %} — Busyer{% endblock %}
 {% block content %}
   <div class="page-width editor-page">
-    <a class="back-link"
+    <a class="back-link"{% if item %} data-editor-cancel{% endif %}
        href="{% if item %}/items/{{ item.id }}{% else %}/{% endif %}">Отмена и возврат</a>
     <div class="page-heading">
       <div>

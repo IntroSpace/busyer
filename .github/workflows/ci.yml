@@ -41,6 +41,8 @@ jobs:
         env:
           REPOSITORY: ${{ github.repository }}
         run: python scripts/release.py metadata --repository "$REPOSITORY"
+      - name: Check keyboard shortcut contexts
+        run: node --test tests/frontend/*.test.cjs
       - name: Lint
         run: uv run --locked ruff check .
       - name: Test SQLite
