@@ -82,7 +82,10 @@
     focused?.focus({preventScroll: true});
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && panel.open) { event.preventDefault(); closePanel(); }
+    if (event.key === 'Escape' && panel.open && !document.querySelector('dialog:modal:not(.item-panel)')) {
+      event.preventDefault();
+      closePanel();
+    }
   });
   document.addEventListener('click', event => {
     const link = event.target.closest('a[data-item-preview]');

@@ -15,6 +15,7 @@
     <script src="{{ url_for('static', path='capture.js') }}?v={{ asset_version('capture.js') }}" defer></script>
     <script src="{{ url_for('static', path='item-panel.js') }}?v={{ asset_version('item-panel.js') }}" defer></script>
     <script src="{{ url_for('static', path='preview-status.js') }}?v={{ asset_version('preview-status.js') }}" defer></script>
+    <script src="{{ url_for('static', path='image-preview.js') }}?v={{ asset_version('image-preview.js') }}" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#content">Перейти к содержимому</a>
@@ -107,6 +108,16 @@
           </div>
         </div>
       </div>
+      <dialog class="image-preview" id="image-preview" aria-labelledby="image-preview-title">
+        <header class="image-preview-header">
+          <h2 id="image-preview-title">Превью страницы</h2>
+          <button class="icon-button" type="button" data-close aria-label="Закрыть превью" autofocus>{{ icon('close', 20) }}</button>
+        </header>
+        <div class="image-preview-content">
+          <p class="hint" data-image-preview-status role="status">Загружаем снимок…</p>
+          <img data-image-preview-full alt="" hidden>
+        </div>
+      </dialog>
       <dialog id="help-dialog" aria-labelledby="help-title">
         <div class="dialog-header">
           <h2 id="help-title">От находки — к действию</h2>

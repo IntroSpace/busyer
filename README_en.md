@@ -77,6 +77,8 @@ These changes do not replace the published 2026.1.0 container image.
 - Website screenshots replace page descriptions in the list. The visible heading
   has at least 96 px of space above it, adjusted for sticky navigation. Images are
   stored in the database and appear after background processing.
+- Click a screenshot to enlarge it inside Busyer. Close it with the close button,
+  a backdrop click, or Escape; the item panel and list position stay in place.
 
 Source installation with screenshot support:
 

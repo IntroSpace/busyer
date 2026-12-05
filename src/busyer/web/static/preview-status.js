@@ -17,14 +17,16 @@
             const existing = element.closest('.record-content')?.querySelector('.resource-cover');
             if (existing) {
               existing.src = status.image_url;
+              existing.closest('a[data-image-preview]').href = status.image_url;
               element.remove();
               return;
             }
             const link = document.createElement('a');
             link.className = 'record-image-link';
             link.href = status.image_url;
-            link.target = '_blank';
-            link.rel = 'noopener';
+            link.setAttribute('data-image-preview', '');
+            link.setAttribute('aria-haspopup', 'dialog');
+            link.setAttribute('aria-controls', 'image-preview');
             link.setAttribute('aria-label', 'Открыть снимок крупнее');
             const image = document.createElement('img');
             image.className = 'resource-cover';

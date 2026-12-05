@@ -713,8 +713,66 @@ dialog.item-panel[open] {
   padding: 14px 18px;
 }
 
-body:has(dialog.item-panel:modal) {
+body:has(dialog:modal) {
   overflow: hidden;
+}
+
+/* Снимок открывается поверх текущей записи, не меняя страницу и состояние списка. */
+dialog.image-preview {
+  width: min(1280px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+
+dialog.image-preview[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.image-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.image-preview-header h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: .9375rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.image-preview-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+
+.image-preview-content img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 96px);
+  object-fit: contain;
+}
+
+.image-preview-content img[hidden] {
+  display: none;
+}
+
+.image-preview-content p {
+  margin: 24px;
+}
+
+.record-image-link {
+  cursor: zoom-in;
 }
 
 .item-panel-content {

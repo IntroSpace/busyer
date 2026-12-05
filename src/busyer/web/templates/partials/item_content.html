@@ -7,7 +7,7 @@
   {% if project %}<a class="quiet-link record-project" href="/projects/{{ project.id }}">{{ icon('layers', 16) }}{{ project.title }}</a>{% endif %}
   {% if item.resource %}
     {% if item.resource.screenshot_created_at %}
-      <a class="record-image-link" href="/items/{{ item.id }}/screenshot" target="_blank" rel="noopener" aria-label="Открыть превью крупнее">
+      <a class="record-image-link" href="/items/{{ item.id }}/screenshot" data-image-preview aria-haspopup="dialog" aria-controls="image-preview" aria-label="Открыть превью крупнее">
         <img class="resource-cover" src="/items/{{ item.id }}/screenshot" alt="Снимок страницы {{ item.resource.domain }}" loading="lazy">
       </a>
     {% endif %}
