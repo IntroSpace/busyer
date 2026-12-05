@@ -64,8 +64,42 @@ Schedule time, edit, complete, or archive the item from the same page.
 
 </details>
 
-*Screenshots show the current Personal and Enterprise branch with sample data. Sample tasks describe personal plans,
+*The screenshots above show Personal and Enterprise 2026.1.1 with sample data. Sample tasks describe personal plans,
 not features already implemented in the application. The interface is in Russian.*
+
+## On the current branch · unreleased
+
+Use a [source build](#build-docker-images-from-source) to try these features.
+Published 2026.1.1 images do not contain them yet.
+
+- **Material → task:** create a practical task from a link, note, or idea. The task
+  keeps a link to its source; the material lists related tasks you can access.
+  Links never grant access to another person's private items.
+- **Resume where you stopped:** personal work notes and a next step are available
+  in the item panel and focus view. Colleagues and administrators cannot read them
+  through the interface. Save explicitly or with Ctrl/Cmd+Enter; version checks prevent
+  a second tab from overwriting newer notes.
+- **Some time available:** choose 10–480 minutes and reading, practice, or organizing.
+  Up to three suitable items are suggested. Activity defaults follow the item type
+  and can be overridden in item settings. Starting uses an available window or creates
+  a new one, checking overlaps and rounding the start to the next minute.
+- **Focus view:** a quiet, dimmed page with one item, its source, context, and work notes.
+  The optional timer starts hidden. One session can be active per user; leaving the page
+  does not finish it. Finishing saves a note snapshot without completing the item.
+  A linked calendar activity that has started can optionally be completed as well.
+
+Work-note drafts stay in this browser for up to 7 days, separately by user, item,
+and tab; Enterprise sign-out clears them. Saved notes and session history live in
+the database. Additive migrations follow 2026.1.1; back up before updating.
+
+<details>
+<summary><strong>Available time and focus view</strong></summary>
+
+![Choose an activity for the time available](docs/screenshots/available-time.jpg)
+
+![A quiet focus view with work notes and a next step](docs/screenshots/focus-mode.jpg)
+
+</details>
 
 ## New in 2026.1.1
 
@@ -296,6 +330,7 @@ src/busyer/
 │   ├── previews/           # bounded HTTP client and preview cache
 │   ├── accounts/           # users, passwords, server-side sessions
 │   ├── library/            # items, search, read and write permissions
+│   ├── focus/              # personal sessions, work notes, and quick start
 │   ├── planning/           # available windows, sessions, activity selection
 │   └── administration/     # user administration and audit views
 ├── web/
