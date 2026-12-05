@@ -93,6 +93,12 @@ Published 2026.1.1 images do not contain them yet.
   It is a device preference rather than an account setting; if storage is blocked,
   the choice lasts until the page reloads.
 
+- **Make it yours:** customize menu visibility and order, the landing page, list density
+  and fields, new-item defaults, revisit intervals, focus view, and keyboard shortcuts.
+  Live previews show the result before saving. Personal choices are stored in the database;
+  preview fetching and revisits are installation-wide features controlled by the Personal
+  owner or an Enterprise administrator. [Settings guide (Russian)](docs/preferences.md).
+
 Work-note drafts stay in this browser for up to 7 days, separately by user, item,
 and tab; Enterprise sign-out clears them. Saved notes and session history live in
 the database. Additive migrations follow 2026.1.1; back up before updating.
@@ -107,11 +113,15 @@ the database. Additive migrations follow 2026.1.1; back up before updating.
 </details>
 
 <details>
-<summary><strong>Dark theme and appearance settings</strong></summary>
+<summary><strong>Dark theme and workspace settings</strong></summary>
 
 ![Library and item panel in the dark theme](docs/screenshots/library-dark.jpg)
 
-![System, Light, and Dark theme choices](docs/screenshots/settings-dark.jpg)
+![Theme, density, and a live record preview](docs/screenshots/settings-dark.jpg)
+
+![Menu order and navigation preview](docs/screenshots/settings-navigation.jpg)
+
+![Focus view preferences and preview](docs/screenshots/settings-focus.jpg)
 
 </details>
 
