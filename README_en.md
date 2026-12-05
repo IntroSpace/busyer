@@ -2,7 +2,7 @@
 
 [Русский](README.md) · **English**
 
-**2026.1.0 — projects, rediscovery, and browser capture.**
+**2026.1.1 — compact lists, a practical item panel, and website screenshots.**
 
 A small workspace for links, notes, ideas, and tasks. Save something worth returning
 to, estimate how much time it needs, add an available time window, and decide what
@@ -11,7 +11,7 @@ to work on.
 Busyer is a web application. The interface is currently in Russian. It needs no
 separate frontend build or external services.
 
-![Busyer Personal library with saved resources and tasks, search, priorities, and time estimates](docs/screenshots/library.jpg)
+![Busyer Personal library with saved resources and tasks, search, priorities, and time estimates](docs/screenshots/library.png)
 
 **Save → set aside time → come back and act.** Save a Python documentation page
 with a note about why it matters, then schedule 25 minutes for a small experiment.
@@ -32,7 +32,9 @@ Fill the remaining time manually or use automatic activity selection.
 Keep the link, the reason to revisit it, and the result you want together.
 Schedule time, edit, complete, or archive the item from the same page.
 
-![Busyer item details with a saved link, context, estimated duration, and actions](docs/screenshots/item-details.jpg)
+![Busyer item details with a saved link, context, estimated duration, and actions](docs/screenshots/item-details.png)
+
+![Editing an item directly in the Busyer panel](docs/screenshots/panel-editor.png)
 
 ![Website screenshot positioned near its heading with space above it](docs/screenshots/site-preview.jpg)
 
@@ -64,10 +66,9 @@ Schedule time, edit, complete, or archive the item from the same page.
 *Screenshots show the current Personal and Enterprise branch with sample data. Sample tasks describe personal plans,
 not features already implemented in the application. The interface is in Russian.*
 
-## Changes on the current branch
+## New in 2026.1.1
 
-The compact interface and website screenshots currently require a source build.
-These changes do not replace the published 2026.1.0 container image.
+Use a source build to try changes before the container images are published.
 
 - Compact rows in the library and projects. Click a title to open its context,
   page screenshot, and actions in a panel; close it to restore the full list.
@@ -79,6 +80,18 @@ These changes do not replace the published 2026.1.0 container image.
   stored in the database and appear after background processing.
 - Click a screenshot to enlarge it inside Busyer. Close it with the close button,
   a backdrop click, or Escape; the item panel and list position stay in place.
+
+- Edit items directly in the panel. Validation keeps your input; a version check prevents
+  overwriting a more recent edit.
+- Previous/next buttons and ArrowUp/ArrowDown navigate the current result page. Arrow keys
+  retain their normal behavior in input fields.
+- Drag the panel's left edge to resize it. Double-click to reset; a focused divider supports
+  Left/Right, Home, and End. The browser remembers the width.
+- An Undo button stays available for 15 seconds after archiving. It restores the previous
+  state and bookings together, provided the released schedule has not changed.
+- Screenshot dates, retry, and error details live in one quiet line below the image.
+- Unsaved forms offer to restore a local draft, kept for up to 7 days per user and item.
+  Saving or signing out of Enterprise clears it. Drafts stay on this browser and device.
 
 Source installation with screenshot support:
 
@@ -342,7 +355,7 @@ the current HTML form.
 
 ## GitHub and releases
 
-Pushes to `main` and pull requests run CI. A `v2026.1.0` tag runs checks,
+Pushes to `main` and pull requests run CI. A `v2026.1.1` tag runs checks,
 publishes Personal and Enterprise images to GHCR, and prepares a draft release
 with installation bundles. The repository owner publishes the draft after review.
 No manually configured token secret is needed. See the [release guide](docs/releasing.md).
