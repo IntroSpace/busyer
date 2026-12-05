@@ -65,3 +65,14 @@ Make sure `BUSYER_VERSION` is `2026.1.0` if it is explicitly set in `.env`.
 New migrations preserve records and schedules. Restore the backup and use the
 matching old image for rollback. Shared projects have individual member progress;
 admins can also access personal company projects.
+
+
+## Website screenshots (source builds after 2026.1.0)
+
+Source-built images include Chromium. The application stores a page screenshot
+near its heading, with space above it, and shows it in the item panel. Existing
+links can be refreshed from the item details. Set `BUSYER_CAPTURE_SCREENSHOTS=false`
+to keep only metadata previews; `BUSYER_FETCH_METADATA=false` disables both.
+Screenshots are processed without website scripts or login cookies, so some
+JavaScript-only or authenticated sites cannot be rendered. A failed refresh keeps
+the previous image. Database backups include these images.

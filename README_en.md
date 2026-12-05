@@ -34,6 +34,8 @@ Schedule time, edit, complete, or archive the item from the same page.
 
 ![Busyer item details with a saved link, context, estimated duration, and actions](docs/screenshots/item-details.jpg)
 
+![Website screenshot positioned near its heading with space above it](docs/screenshots/site-preview.jpg)
+
 </details>
 
 <details>
@@ -59,8 +61,37 @@ Schedule time, edit, complete, or archive the item from the same page.
 
 </details>
 
-*Screenshots show Personal and Enterprise 2026.1.0 with sample data. Sample tasks describe personal plans,
+*Screenshots show the current Personal and Enterprise branch with sample data. Sample tasks describe personal plans,
 not features already implemented in the application. The interface is in Russian.*
+
+## Changes on the current branch
+
+The compact interface and website screenshots currently require a source build.
+These changes do not replace the published 2026.1.0 container image.
+
+- Compact rows in the library and projects. Click a title to open its context,
+  page screenshot, and actions in a panel; close it to restore the full list.
+- The panel becomes a modal on narrow screens. Regular item links still work
+  without JavaScript.
+- Additional item settings, project creation, and new time windows open on demand.
+- Website screenshots replace page descriptions in the list. The visible heading
+  has at least 96 px of space above it, adjusted for sticky navigation. Images are
+  stored in the database and appear after background processing.
+
+Source installation with screenshot support:
+
+```bash
+uv sync --extra screenshots
+uv run --extra screenshots playwright install chromium --only-shell
+```
+
+Minimal Linux systems may also need
+`uv run --extra screenshots playwright install-deps chromium`.
+Run the application with `uv run --extra screenshots busyer run --reload`
+and your database configuration. Set `BUSYER_CAPTURE_SCREENSHOTS=false` to keep
+metadata fetching without Chromium, or `BUSYER_FETCH_METADATA=false` to disable
+all outgoing preview requests. Source-built Docker images include Chromium.
+See [operations](docs/operations.md) for limits and troubleshooting.
 
 ## New in 2026.1.0
 
@@ -190,11 +221,11 @@ docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/co
 Requires Python 3.13+, uv, and Docker for PostgreSQL.
 
 ```bash
-uv sync
+uv sync --extra screenshots
 cp .env.example .env
 docker compose up -d --wait db
-uv run busyer init-db
-uv run busyer run --reload
+uv run --extra screenshots busyer init-db
+uv run --extra screenshots busyer run --reload
 ```
 
 The root `compose.yaml` starts only the development database at
@@ -206,14 +237,14 @@ To work without Docker:
 
 ```bash
 mkdir -p .local
-BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run busyer init-db
-BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run busyer run --reload
+BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run --extra screenshots busyer init-db
+BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run --extra screenshots busyer run --reload
 ```
 
 Add sample links explicitly:
 
 ```bash
-uv run busyer seed-demo
+uv run --extra screenshots busyer seed-demo
 ```
 
 Running the command again does not create duplicates. Demo data is not loaded
@@ -267,7 +298,7 @@ The version is defined in `pyproject.toml`; the application and CLI read it from
 the installed package metadata:
 
 ```bash
-uv run busyer --version
+uv run --extra screenshots busyer --version
 ```
 
 Release 2026.0.1 contains one initial migration, `2026_0_1_initial.py`, which

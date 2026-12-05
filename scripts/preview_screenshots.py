@@ -1,5 +1,6 @@
 """Отдельная Personal-установка с примерами для скриншотов документации."""
 
+import argparse
 import tempfile
 from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
@@ -24,6 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site-screenshot", type=Path, help="Готовый JPEG публичной статьи Хабра")
+    args = parser.parse_args()
     # Каждый запуск создаёт новую БД, не читает .env и не использует рабочие данные.
     previews = ROOT / ".local" / "screenshots"
     previews.mkdir(parents=True, exist_ok=True)
@@ -98,6 +102,25 @@ def main() -> None:
                 item = write_item(session, user, data).item
                 item.created_at = now.astimezone(UTC) - timedelta(hours=index + 1)
                 items.append(item)
+            if args.site_screenshot:
+                image = args.site_screenshot.read_bytes()
+                if not image.startswith(b"\xff\xd8") or len(image) > 384 * 1024:
+                    parser.error("Нужен JPEG до 384 КиБ")
+                article = write_item(
+                    session,
+                    user,
+                    ItemWrite(
+                        kind="resource",
+                        title="Путь IT‑шника в английский / Хабр",
+                        url="https://habr.com/ru/companies/timeweb/articles/1090138/",
+                        note="Выбрать один инструмент для английского и попробовать его на неделе.",
+                        estimated_minutes=15,
+                        priority=2,
+                    ),
+                ).item
+                article.resource.screenshot_image = image
+                article.resource.screenshot_created_at = now.astimezone(UTC)
+                article.resource.screenshot_checked_at = now.astimezone(UTC)
             forgotten = write_item(
                 session,
                 user,

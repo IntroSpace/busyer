@@ -54,3 +54,14 @@ docker compose up -d --wait
 The new image runs the additive migrations at startup. Existing records and schedules
 are preserved. Never use `down -v` on the working installation. For rollback, restore
 the database backup and use the matching old image version together.
+
+
+## Website screenshots (source builds after 2026.1.0)
+
+Source-built images include Chromium. The application stores a page screenshot
+near its heading, with space above it, and shows it in the item panel. Existing
+links can be refreshed from the item details. Set `BUSYER_CAPTURE_SCREENSHOTS=false`
+to keep only metadata previews; `BUSYER_FETCH_METADATA=false` disables both.
+Screenshots are processed without website scripts or login cookies, so some
+JavaScript-only or authenticated sites cannot be rendered. A failed refresh keeps
+the previous image. Database backups include these images.

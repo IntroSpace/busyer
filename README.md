@@ -31,6 +31,8 @@
 
 ![Карточка материала Busyer: ссылка, заметка, оценка времени и действия с записью](docs/screenshots/item-details.jpg)
 
+![Снимок страницы у заголовка с запасом сверху](docs/screenshots/site-preview.jpg)
+
 </details>
 
 <details>
@@ -56,8 +58,36 @@
 
 </details>
 
-*На скриншотах — Personal и Enterprise 2026.1.0 с демонстрационными данными. Примеры задач описывают
+*На скриншотах — текущая ветка Personal и Enterprise с демонстрационными данными. Примеры задач описывают
 личные планы, а не уже реализованные функции приложения.*
+
+## Изменения в текущей ветке
+
+Компактный интерфейс и снимки сайтов пока доступны в сборке из исходников.
+Опубликованный образ 2026.1.0 от этих изменений не меняется.
+
+- В библиотеке и проектах — компактные строки. Нажатие на название открывает панель
+  с контекстом, снимком страницы и действиями. Закрытие возвращает весь список.
+- На узком экране панель открывается поверх страницы. Без JavaScript остаются обычные
+  ссылки на отдельные страницы записей.
+- Дополнительные параметры, создание проекта и свободного окна открываются по запросу.
+- Вместо описания сайта в списке показывается его снимок у заголовка. Над заголовком
+  остаётся запас не менее 96 px с учётом закреплённой шапки. Снимок хранится в БД;
+  новая картинка появляется в открытой записи после фоновой загрузки.
+
+В Docker Chromium уже входит в собираемый образ. Для локальной разработки:
+
+```bash
+uv sync --extra screenshots
+uv run --extra screenshots playwright install chromium --only-shell
+```
+
+На минимальной Linux-системе могут понадобиться системные библиотеки:
+`uv run --extra screenshots playwright install-deps chromium`.
+Дальше запускай `uv run --extra screenshots busyer run --reload` с настройками своей БД.
+Для работы без Chromium установи `BUSYER_CAPTURE_SCREENSHOTS=false`;
+заголовки и метаданные продолжат загружаться. `BUSYER_FETCH_METADATA=false`
+полностью отключает исходящие загрузки. Подробнее: [эксплуатация](docs/operations.md).
 
 ## Новое в 2026.1.0
 
@@ -173,11 +203,11 @@ docker compose --env-file deployment/enterprise/.env -f deployment/enterprise/co
 Требуется Python 3.13+, uv и Docker для PostgreSQL.
 
 ```bash
-uv sync
+uv sync --extra screenshots
 cp .env.example .env
 docker compose up -d --wait db
-uv run busyer init-db
-uv run busyer run --reload
+uv run --extra screenshots busyer init-db
+uv run --extra screenshots busyer run --reload
 ```
 
 Корневой `compose.yaml` запускает только БД разработки на `127.0.0.1:55432`. Он не связан с отдельными Compose-установками в `deployment/`. По умолчанию локальная разработка использует Personal с PostgreSQL, чтобы проверить тот же SQL, что и у корпоративной сборки.
@@ -186,14 +216,14 @@ uv run busyer run --reload
 
 ```bash
 mkdir -p .local
-BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run busyer init-db
-BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run busyer run --reload
+BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run --extra screenshots busyer init-db
+BUSYER_DATABASE_URL=sqlite:///.local/busyer.db uv run --extra screenshots busyer run --reload
 ```
 
 Примеры ссылок добавляются только явно:
 
 ```bash
-uv run busyer seed-demo
+uv run --extra screenshots busyer seed-demo
 ```
 
 Повторный запуск не создаёт дубли. Enterprise не загружается демонстрационными данными.
@@ -244,7 +274,7 @@ deployment/
 приложение и CLI читают её из метаданных установленного пакета:
 
 ```bash
-uv run busyer --version
+uv run --extra screenshots busyer --version
 ```
 
 В выпуске 2026.0.1 одна начальная миграция `2026_0_1_initial.py`. Она создаёт сразу всю
