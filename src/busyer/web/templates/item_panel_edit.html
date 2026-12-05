@@ -1,0 +1,6 @@
+{% from 'icons.html' import icon %}
+<div class="panel-editor">
+  <h2>Редактирование записи</h2>
+  {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+  {% include 'partials/item_editor.html' %}
+</div>

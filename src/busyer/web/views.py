@@ -48,6 +48,7 @@ templates.env.globals.update(
         "item.inbox": "Запись возвращена в работу",
         "item.done": "Запись завершена",
         "item.archived": "Запись отправлена в архив",
+        "item.archive_undone": "Архивирование отменено",
         "window.created": "Добавлено свободное окно",
         "window.removed": "Убрано свободное окно",
         "block.created": "Запланировано занятие",

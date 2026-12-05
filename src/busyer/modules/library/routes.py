@@ -20,6 +20,7 @@ from busyer.modules.library.service import (
     visible_query,
     write_item,
 )
+from busyer.modules.library.undo import archive_with_undo, undo_archive
 from busyer.modules.previews.service import schedule_preview
 from busyer.modules.projects.service import editable as project_editable
 from busyer.modules.projects.service import get_project, list_projects
@@ -194,30 +195,69 @@ def edit_item(
 
 
 def parse_item_form(data: dict) -> ItemWrite:
-    values = {key: value for key, value in data.items() if key != "csrf_token"}
+    values = {
+        key: value for key, value in data.items() if key not in {"csrf_token", "expected_version"}
+    }
     for key in ("url", "due_date", "project_id"):
         if not values.get(key):
             values[key] = None
     return ItemWrite(**values)
 
 
-def save_form(request, session, user, settings, data, tasks, item=None):
+def editor_response(request, session, user, settings, data, item, panel=False, **context):
+    response = render(
+        request,
+        "item_panel_edit.html" if panel else "item_form.html",
+        form=data,
+        item=item,
+        panel_editor=panel,
+        projects=project_choices(session, user, settings, item.owner_id if item else None),
+        **context,
+    )
+    if panel:
+        response.headers["X-Busyer-Panel"] = "item"
+    return response
+
+
+@router.get("/items/{item_id}/panel/edit", include_in_schema=False)
+def edit_panel(
+    request: Request,
+    item_id: UUID,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+):
+    item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
+    return editor_response(request, session, user, settings, item_values(item), item, panel=True)
+
+
+def save_form(request, session, user, settings, data, tasks, item=None, panel=False):
     validate_csrf(request, data.get("csrf_token", ""))
     try:
         with session.begin_nested():
+            if (
+                item
+                and data.get("expected_version")
+                and data["expected_version"] != item.updated_at.isoformat()
+            ):
+                raise DomainError(
+                    "Запись уже изменилась. Проверь текст перед повторным сохранением.", 409
+                )
             result = write_item(
                 session, user, parse_item_form(data), settings.edition == "enterprise", item
             )
     except (ValidationError, DomainError) as error:
         message = validation_message(error) if isinstance(error, ValidationError) else error.message
-        return render(
+        return editor_response(
             request,
-            "item_form.html",
-            form=data,
-            item=item,
+            session,
+            user,
+            settings,
+            data,
+            item,
+            panel=panel,
             error=message,
-            status_code=422,
-            projects=project_choices(session, user, settings, item.owner_id if item else None),
+            status_code=409 if isinstance(error, DomainError) and error.status_code == 409 else 422,
         )
     except SQLAlchemyError:
         session.rollback()
@@ -231,9 +271,11 @@ def save_form(request, session, user, settings, data, tasks, item=None):
             status_code=503,
         )
     schedule_preview(tasks, settings, result)
-    return RedirectResponse(
-        f"/items/{result.item.id}?notice={'saved' if result.created else 'exists'}", 303
-    )
+    if panel:
+        return {"item_url": f"/items/{result.item.id}"}
+    notice = "updated" if item else ("saved" if result.created else "exists")
+    draft = str(item.id) if item else "new"
+    return RedirectResponse(f"/items/{result.item.id}?notice={notice}&saved_draft={draft}", 303)
 
 
 @router.post("/items", include_in_schema=False)
@@ -249,6 +291,7 @@ def create_item_form(
 
 
 @router.post("/items/{item_id}", include_in_schema=False)
+@router.post("/items/{item_id}/panel", include_in_schema=False)
 def update_item_form(
     request: Request,
     item_id: UUID,
@@ -259,7 +302,16 @@ def update_item_form(
     tasks: BackgroundTasks,
 ):
     item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
-    return save_form(request, session, user, settings, data, tasks, item)
+    return save_form(
+        request,
+        session,
+        user,
+        settings,
+        data,
+        tasks,
+        item,
+        panel=request.url.path.endswith("/panel"),
+    )
 
 
 @router.post("/items/{item_id}/state", include_in_schema=False)
@@ -273,9 +325,28 @@ def set_item_state(
 ):
     validate_csrf(request, data.get("csrf_token", ""))
     item = get_item(session, user, item_id, settings.edition == "enterprise", edit=True)
-    change_state(session, user, item, data.get("state", ""), settings.edition == "enterprise")
+    undo_token = None
+    if data.get("state") == "archived":
+        undo_token = archive_with_undo(session, user, item, settings.edition == "enterprise")
+    else:
+        change_state(session, user, item, data.get("state", ""), settings.edition == "enterprise")
+    if "application/json" in request.headers.get("accept", ""):
+        return {"item_url": f"/items/{item.id}", "state": item.state, "undo_token": undo_token}
     target = "/revisit" if data.get("return_to") == "/revisit" else "/?notice=updated"
     return RedirectResponse(target, 303)
+
+
+@router.post("/items/actions/undo-archive", include_in_schema=False)
+def undo_item_archive(
+    request: Request,
+    session: DbSession,
+    user: CurrentUser,
+    settings: AppSettings,
+    data: FormData,
+):
+    validate_csrf(request, data.get("csrf_token", ""))
+    item = undo_archive(session, user, data.get("token", ""), settings.edition == "enterprise")
+    return {"item_url": f"/items/{item.id}", "state": item.state}
 
 
 @router.get("/api/v1/items", tags=["items"], response_model=ItemList)

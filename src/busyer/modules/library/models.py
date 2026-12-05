@@ -4,6 +4,7 @@ from datetime import date, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     Date,
     DateTime,
@@ -87,3 +88,17 @@ class Resource(Base):
     screenshot_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     screenshot_error: Mapped[str | None] = mapped_column(String(200))
     item: Mapped[Item] = relationship(back_populates="resource")
+
+
+class ArchiveUndo(Base):
+    """Короткоживущая отмена конкретного архивирования, без пользовательского текста."""
+
+    __tablename__ = "archive_undo"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    actor_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    item_id: Mapped[UUID] = mapped_column(ForeignKey("items.id", ondelete="CASCADE"))
+    previous_state: Mapped[str] = mapped_column(String(20))
+    archived_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    blocks: Mapped[list] = mapped_column(JSON)

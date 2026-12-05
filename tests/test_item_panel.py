@@ -42,3 +42,43 @@ def test_panel_does_not_expose_private_items(enterprise_app):
         assert denied.status_code == 404
         assert "X-Busyer-Panel" not in denied.headers
         assert "Личный контекст" not in denied.text
+
+
+def test_panel_editor_validates_without_losing_text_and_detects_conflicts(client):
+    import re
+
+    from test_platform import csrf
+
+    item = make_item(client, title="До редактирования")
+    editor = client.get(f"/items/{item['id']}/panel/edit")
+    assert editor.headers["X-Busyer-Panel"] == "item"
+    version = re.search(r'name="expected_version" value="([^"]+)"', editor.text).group(1)
+    data = {
+        "csrf_token": csrf(client),
+        "kind": "task",
+        "title": "Новое название",
+        "note": "<script>контекст</script>",
+        "estimated_minutes": "0",
+        "expected_version": version,
+    }
+    invalid = client.post(f"/items/{item['id']}/panel", data=data)
+    assert invalid.status_code == 422
+    assert invalid.headers["X-Busyer-Panel"] == "item"
+    assert "&lt;script&gt;контекст&lt;/script&gt;" in invalid.text
+    assert client.get(f"/api/v1/items/{item['id']}").json()["title"] == "До редактирования"
+    data["estimated_minutes"] = "30"
+    saved = client.post(f"/items/{item['id']}/panel", data=data)
+    assert saved.status_code == 200 and saved.json()["item_url"].endswith(item["id"])
+    data["title"] = "Устаревшая форма"
+    conflict = client.post(f"/items/{item['id']}/panel", data=data)
+    assert conflict.status_code == 409 and "Устаревшая форма" in conflict.text
+    assert client.get(f"/api/v1/items/{item['id']}").json()["title"] == "Новое название"
+    data.pop("csrf_token")
+    assert client.post(f"/items/{item['id']}/panel", data=data).status_code == 403
+
+
+def test_shared_panel_editor_is_available_only_to_author_or_admin(enterprise_app):
+    with sign_in(enterprise_app, "alice") as alice, sign_in(enterprise_app, "bob") as bob:
+        item = enterprise_write(alice, title="Общая задача", visibility="shared")
+        assert alice.get(f"/items/{item['id']}/panel/edit").status_code == 200
+        assert bob.get(f"/items/{item['id']}/panel/edit").status_code == 403
