@@ -90,6 +90,17 @@ class Resource(Base):
     item: Mapped[Item] = relationship(back_populates="resource")
 
 
+class ItemSource(Base):
+    """Задача ссылается на исходную запись, не копируя её содержимое."""
+
+    __tablename__ = "item_sources"
+    __table_args__ = (CheckConstraint("task_id != source_id", name="ck_item_sources_distinct"),)
+    task_id: Mapped[UUID] = mapped_column(
+        ForeignKey("items.id", ondelete="CASCADE"), primary_key=True
+    )
+    source_id: Mapped[UUID] = mapped_column(ForeignKey("items.id", ondelete="CASCADE"), index=True)
+
+
 class ArchiveUndo(Base):
     """Короткоживущая отмена конкретного архивирования, без пользовательского текста."""
 

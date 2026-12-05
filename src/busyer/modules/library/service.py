@@ -133,11 +133,17 @@ def can_edit(user: User, item: Item, enterprise: bool = False) -> bool:
 
 
 def get_item(
-    session: Session, user: User, item_id: UUID, enterprise: bool = False, edit: bool = False
+    session: Session,
+    user: User,
+    item_id: UUID,
+    enterprise: bool = False,
+    edit: bool = False,
+    *,
+    lock: bool = False,
 ) -> Item:
     statement = select(Item).options(joinedload(Item.resource)).where(Item.id == item_id)
-    if edit:
-        statement = statement.with_for_update(of=Item)
+    if edit or lock:
+        statement = statement.with_for_update(of=Item).execution_options(populate_existing=True)
     item = session.scalar(statement)
     if item is None or not can_read(user, item, enterprise):
         raise DomainError("Запись не найдена.", 404)
@@ -219,6 +225,10 @@ def write_item(
     from busyer.modules.projects.service import assign_project
 
     assign_project(session, user, item, data.project_id, enterprise)
+    if data.source_item_id:
+        from busyer.modules.library.relations import attach_source
+
+        attach_source(session, user, item, data.source_item_id, enterprise)
     record_event(session, user.id, "item.created" if created else "item.updated", item.id)
     return SaveResult(item, created)
 

@@ -63,6 +63,7 @@ class ItemWrite(BaseModel):
     estimated_minutes: int = Field(default=25, ge=5, le=480)
     priority: int = Field(default=1, ge=0, le=2)
     project_id: UUID | None = None
+    source_item_id: UUID | None = None
     due_date: date | None = None
     visibility: Visibility = "private"
 

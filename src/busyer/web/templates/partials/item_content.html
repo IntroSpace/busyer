@@ -20,10 +20,13 @@
   </div>
   {% if item.note %}<div class="note-content">{{ item.note }}</div>
   {% else %}<p class="muted record-empty-note">Контекст пока не добавлен.</p>{% endif %}
+  {% if source_item %}<div class="source-reference"><small>Из материала</small><a href="/items/{{ source_item.id }}">{{ icon('link', 15) }}{{ source_item.title }}</a></div>{% endif %}
+  {% if related_tasks %}<details class="record-options"><summary>Задачи по материалу · {{ related_tasks|length }}</summary><div class="related-tasks">{% for task in related_tasks %}<a href="/items/{{ task.id }}">{{ icon('task', 15) }}{{ task.title }}</a>{% endfor %}</div></details>{% endif %}
   <div class="detail-actions">
     {% if item.state == 'inbox' %}<a class="button" href="/plan?item={{ item.id }}">{{ icon('calendar', 18) }}Выделить время</a>{% endif %}
     {% if editable %}<a class="button button-secondary" href="/items/{{ item.id }}/edit" data-panel-edit>{{ icon('edit', 17) }}Изменить</a>{% endif %}
   </div>
+  {% if item.kind != 'task' %}<a class="quiet-link create-related-task" href="/items/new?source_id={{ item.id }}">{{ icon('plus', 16) }}Создать задачу по материалу</a>{% endif %}
   <details class="record-options">
     <summary>Подробности{% if editable %} и действия{% endif %}</summary>
     <dl class="record-properties">

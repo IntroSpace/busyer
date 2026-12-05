@@ -125,7 +125,15 @@ def new_item(
     settings: AppSettings,
     kind: Literal["resource", "note", "idea", "task"] = "task",
     project_id: UUID | None = None,
+    source_id: UUID | None = None,
 ):
+    source = (
+        get_item(session, user, source_id, settings.edition == "enterprise") if source_id else None
+    )
+    if source:
+        kind = "task"
+        if source.owner_id == user.id and source.project_entry:
+            project_id = source.project_entry.project_id
     visibility = "private"
     if project_id:
         project = get_project(
@@ -138,6 +146,8 @@ def new_item(
         projects=project_choices(session, user, settings),
         form={
             "kind": kind,
+            "source_item_id": str(source.id) if source else "",
+            "title": f"Попробовать: {source.title}"[:300] if source else "",
             "estimated_minutes": 25,
             "priority": 1,
             "project_id": str(project_id) if project_id else "",
@@ -166,12 +176,17 @@ def detail(
         except DomainError as error:
             if error.status_code != 404:
                 raise
+    from busyer.modules.library.relations import related_items
+
+    source, related_tasks = related_items(session, user, item, settings.edition == "enterprise")
     is_panel = request.url.path.endswith("/panel")
     response = render(
         request,
         "item_panel.html" if is_panel else "item_detail.html",
         item=item,
         author=author,
+        source_item=source,
+        related_tasks=related_tasks,
         project=project,
         editable=can_edit(user, item, settings.edition == "enterprise"),
     )
@@ -198,7 +213,7 @@ def parse_item_form(data: dict) -> ItemWrite:
     values = {
         key: value for key, value in data.items() if key not in {"csrf_token", "expected_version"}
     }
-    for key in ("url", "due_date", "project_id"):
+    for key in ("url", "due_date", "project_id", "source_item_id"):
         if not values.get(key):
             values[key] = None
     return ItemWrite(**values)
@@ -274,7 +289,11 @@ def save_form(request, session, user, settings, data, tasks, item=None, panel=Fa
     if panel:
         return {"item_url": f"/items/{result.item.id}"}
     notice = "updated" if item else ("saved" if result.created else "exists")
-    draft = str(item.id) if item else "new"
+    draft = (
+        str(item.id)
+        if item
+        else (f"source-{data['source_item_id']}" if data.get("source_item_id") else "new")
+    )
     return RedirectResponse(f"/items/{result.item.id}?notice={notice}&saved_draft={draft}", 303)
 
 

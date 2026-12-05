@@ -1,14 +1,18 @@
     <form class="editor-form{% if not panel_editor|default(false) %} panel{% endif %}"
           method="post"
           action="{% if panel_editor|default(false) %}/items/{{ item.id }}/panel{% elif item %}/items/{{ item.id }}{% else %}/items{% endif %}"
-          data-item-form data-draft-key="{{ item.id if item else 'new' }}"
+          data-item-form data-draft-key="{{ item.id if item else ('source-' ~ form.get('source_item_id') if form.get('source_item_id') else 'new') }}"
           {% if error %}data-server-error{% endif %}>
+      {% if not item and form.get('source_item_id') %}
+        <input type="hidden" name="source_item_id" value="{{ form.get('source_item_id') }}">
+        <p class="info-strip">Задача будет связана с исходной записью. Её текст останется в материале.</p>
+      {% endif %}
       {% if item %}<input type="hidden" name="expected_version" value="{{ item.updated_at.isoformat() }}">{% endif %}
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      {% if item %}
-        <input type="hidden" name="kind" value="{{ item.kind }}">
+      {% if item or form.get('source_item_id') %}
+        <input type="hidden" name="kind" value="{{ item.kind if item else 'task' }}">
       {% endif %}
-      <fieldset class="kind-picker" {% if item %}disabled{% endif %}>
+      <fieldset class="kind-picker" {% if item or form.get('source_item_id') %}disabled{% endif %}>
         <legend>Тип записи</legend>
         {% for value, label in kind_labels.items() %}
           <label>
@@ -109,7 +113,7 @@
       </div>
       <div class="form-actions">
         <a class="button button-secondary"
-           href="{% if item %}/items/{{ item.id }}{% else %}/{% endif %}"{% if panel_editor|default(false) %} data-panel-cancel{% endif %}>Отмена</a>
+           href="{% if item %}/items/{{ item.id }}{% elif form.get('source_item_id') %}/items/{{ form.get('source_item_id') }}{% else %}/{% endif %}"{% if panel_editor|default(false) %} data-panel-cancel{% endif %}>Отмена</a>
         <button class="button" type="submit">{{ icon('check', 18) }}Сохранить запись</button>
       </div>
     </form>

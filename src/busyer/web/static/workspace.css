@@ -909,3 +909,10 @@ dialog.image-preview[open] {
 .preview-state:disabled { opacity: 1; cursor: default; text-decoration: none; }
 .preview-error { margin: 0 0 12px; font-size: .8125rem; }
 .preview-error[hidden] { display: none; }
+
+/* Материал и следующий практический шаг остаются рядом, не раздувая строку списка. */
+.source-reference { display: grid; gap: 5px; padding: 14px; background: var(--page); border-radius: 12px; margin-block: 18px; }
+.source-reference small { color: var(--muted); }
+.source-reference a, .related-tasks a { display: flex; gap: 8px; align-items: baseline; overflow-wrap: anywhere; text-decoration: none; }
+.related-tasks { display: grid; gap: 12px; margin-top: 12px; }
+.create-related-task { margin-block: 0 18px; font-size: .85rem; }

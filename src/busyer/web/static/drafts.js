@@ -4,7 +4,7 @@ import {setupItemForms, updateItemFields} from './item-form.js';
 const owner = document.body.dataset.draftOwner;
 const prefix = `busyer.draft.v1:${owner}:`;
 const lifetime = 7 * 86400000;
-const fields = ['kind', 'title', 'note', 'url', 'estimated_minutes', 'priority', 'project_id', 'due_date', 'visibility'];
+const fields = ['kind', 'title', 'note', 'url', 'estimated_minutes', 'priority', 'project_id', 'due_date', 'visibility', 'source_item_id'];
 const initialized = new WeakSet();
 const dirtyWithoutStorage = new Set();
 let submittingForm;
@@ -20,6 +20,7 @@ function read(key) {
       localStorage.removeItem(prefix + key);
       return null;
     }
+    if (draft.values && draft.values.source_item_id === undefined) draft.values.source_item_id = '';
     if (!draft.values || fields.some(name => typeof draft.values[name] !== 'string' || draft.values[name].length > 20000)) {
       localStorage.removeItem(prefix + key);
       return null;
@@ -95,7 +96,7 @@ if (owner) {
   try { Object.keys(localStorage).filter(key => key.startsWith(prefix)).forEach(key => read(key.slice(prefix.length))); } catch { /* Хранилище необязательно. */ }
   const params = new URLSearchParams(location.search);
   const saved = params.get('saved_draft');
-  if (saved && /^(new|[0-9a-f-]{36})$/.test(saved)) {
+  if (saved && /^(new|(?:source-)?[0-9a-f-]{36})$/.test(saved)) {
     try { localStorage.removeItem(prefix + saved); } catch { /* Без хранилища форма тоже работает. */ }
     params.delete('saved_draft');
     history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '') + location.hash);
