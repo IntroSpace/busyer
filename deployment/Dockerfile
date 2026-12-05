@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Общая сборка зависимостей. Две финальные цели используют одну установленную программу.
-FROM python:3.13-slim AS builder
+FROM python:3.15-slim AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.12.14 /uv /usr/local/bin/uv
 ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
@@ -10,7 +10,7 @@ COPY src ./src
 COPY README.md LICENSE NOTICE ./
 RUN uv sync --locked --extra screenshots --no-dev --no-editable
 
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 LABEL org.opencontainers.image.title="Busyer" \
       org.opencontainers.image.version="2026.1.1" \
       org.opencontainers.image.source="https://github.com/IntroSpace/busyer" \
